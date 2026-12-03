@@ -101,14 +101,24 @@ export default{async fetch(req,env){
       const {date,entries,from,to,weight}=await req.json(),lk=await env.STORE.get('lock:'+date);
       if(lk&&Date.now()-(+lk)<45000)return json({error:'Another sync for this day is running. Try again shortly.'},409);
       await env.STORE.put('lock:'+date,String(Date.now()),{expirationTtl:60});
-      const tok=await accessToken(env),unit=await unitName(env,tok),prev=JSON.parse((await env.STORE.get('day:'+date))||'[]');
-      let deleted=0,delErr='',keep=[],left=0;
-      const all=await listAll(tok),inDay=d=>{const st=d.nutritionLog&&d.nutritionLog.interval&&d.nutritionLog.interval.startTime;return from&&to&&st&&st>=from&&st<to};
-      const mine=new Set(all.filter(d=>d.name&&(!d.dataSource||!d.dataSource.platform||d.dataSource.platform==='GOOGLE_WEB_API')&&inDay(d)).map(d=>d.name));
-      prev.forEach(n=>{if(all.some(d=>d.name===n))mine.add(n)});
-      if(mine.size){const d=await delNames(tok,[...mine]);deleted=d.ok;keep=d.failed;left=d.failed.length;if(left)delErr=left+' old entries could not be removed'}
-      const names=[...keep],errors=[];
-      for(const e of entries){
+      const tok=await accessToken(env),unit=await unitName(env,tok);
+      const T=x=>{const t=Date.parse(x);return isNaN(t)?null:t},F=+T(from),Tt=+T(to);
+      const isMine=d=>d.name&&(!d.dataSource||!d.dataSource.platform||d.dataSource.platform==='GOOGLE_WEB_API');
+      const r10=x=>Math.round((+x||0)*10);
+      const sigE=e=>[String(e.name).trim().toLowerCase(),Math.round(+e.kcal||0),r10(e.protein),r10(e.carb),r10(e.fat),T(e.start)].join('|');
+      const sigG=d=>{const n=d.nutritionLog||{},pr=(n.nutrients||[]).find(x=>x.nutrient==='PROTEIN');
+        return [String(n.foodDisplayName||'').trim().toLowerCase(),Math.round(+(n.energy&&n.energy.kcal)||0),r10(pr&&pr.quantity&&pr.quantity.grams),r10(n.totalCarbohydrate&&n.totalCarbohydrate.grams),r10(n.totalFat&&n.totalFat.grams),T(n.interval&&n.interval.startTime)].join('|')};
+      const all=await listAll(tok);
+      const existing=all.filter(d=>{if(!isMine(d))return false;const t=T(d.nutritionLog&&d.nutritionLog.interval&&d.nutritionLog.interval.startTime);return t!=null&&t>=F&&t<Tt});
+      // Compare what Google holds with what the app wants: keep matches once, delete extras and stale ones, create only what is missing.
+      const want={};entries.forEach(e=>{const k=sigE(e);(want[k]=want[k]||[]).push(e)});
+      const keepNames=[],drop=[];
+      existing.forEach(d=>{const k=sigG(d);if(want[k]&&want[k].length){want[k].shift();keepNames.push(d.name)}else drop.push(d.name)});
+      let deleted=0,delErr='';
+      if(drop.length){const d=await delNames(tok,drop);deleted=d.ok;if(d.failed.length)delErr=d.failed.length+' old entries could not be removed'}
+      const names=[...keepNames],errors=[];
+      const missing=[].concat(...Object.values(want));
+      for(const e of missing){
         const off=typeof e.off==='number'?e.off+'s':null,log={interval:Object.assign({startTime:e.start,endTime:e.end},off?{startUtcOffset:off,endUtcOffset:off}:{}),foodDisplayName:e.name,energy:{kcal:e.kcal},totalCarbohydrate:{grams:e.carb},totalFat:{grams:e.fat},nutrients:[{nutrient:'PROTEIN',quantity:{grams:e.protein}}],serving:{amount:1,foodMeasurementUnit:unit}};
         if(e.meal)log.mealType=e.meal;
         let r=await create(tok,{nutritionLog:log});
@@ -128,7 +138,7 @@ export default{async fetch(req,env){
         }catch(err){weightMsg='Weight: '+String(err.message||err).slice(0,250)}
       }
       await env.STORE.put('day:'+date,JSON.stringify(names));await env.STORE.delete('lock:'+date);
-      return json({date,created:names.length,deleted,errors,delErr:delErr.slice(0,200),weightMsg});
+      return json({date,created:names.length,added:missing.length,kept:keepNames.length,deleted,errors,delErr:delErr.slice(0,200),weightMsg});
     }catch(err){return json({error:String(err.message||err)},500)}
   }
   return page('Daily Log sync is running.');
