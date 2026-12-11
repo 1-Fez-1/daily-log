@@ -384,7 +384,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 75 · MyFoodData import</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 76 · feel scores rescaled</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -578,7 +578,9 @@ function medClean(){
   if(removed||unitAdded){try{localStorage.setItem('dailylog.medBackup',before)}catch(e){}window.__medDirty=true;window.__medMsg='Tidied medications: '+(removed?removed+' duplicate'+(removed>1?'s':'')+' removed':'')+(removed&&unitAdded?', ':'')+(unitAdded?unitAdded+' dose'+(unitAdded>1?'s':'')+' given a unit':'')+'.'}
   return {removed,unitAdded};
 }
-function migrateMeals(){medClean();
+/* one-time feel rescale: 2-9 move up by 1, 1 and 10 stay. Flag travels with the data so it never runs twice */
+function feelShift(o){if(!o||o.feelShift)return 0;let n=0;Object.values(o.feel||{}).forEach(fe=>Object.keys(fe).forEach(m=>{const v=+fe[m];if(v>=2&&v<=9){fe[m]=v+1;n++}}));o.feelShift=1;return n}
+function migrateMeals(){medClean();if(feelShift(db)){window.__medDirty=true;window.__medMsg=(window.__medMsg?window.__medMsg+' ':'')+'Feel scores rescaled (2–9 moved up by 1).'}
   (db.meals||[]).forEach(m=>{
     if(db.recipes.some(r=>r.n.toLowerCase()===m.n.toLowerCase()))return;
     db.recipes.push({n:m.n,servings:1,items:(m.items||[]).map(e=>({n:e.n,a:e.a||1,ru:e.ru&&e.ru[0]!=='/'?e.ru:'',k:e.k,p:e.p,c:e.c,f:e.f,u:e.u,w:e.w}))});
@@ -1527,6 +1529,7 @@ $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(f){$('bk').value=
 $('bkImport').onclick=()=>{
   let o;try{o=JSON.parse($('bk').value)}catch(e){return bkMsg('That is not valid backup text.')}
   const d=o&&o.app==='daily-log'&&o.data;if(!d||typeof d!=='object')return bkMsg('That does not look like a Daily log backup.');
+  feelShift(d);
   if($('bkMode').value==='replace'){db=Object.assign({goals:{k:2000},split:{p:30,f:25},days:{},weights:{},foods:[],meals:[],m4:{},water:{},waterGoal:2000,recipes:[],sleep:{},notes:{},feel:{},mt:{},bm:{},med:{},steps:{},medTaken:{}},d)}
   else{
     if(!Object.keys(db.days).length)['goals','split','mg'].forEach(k=>{if(d[k])db[k]=d[k]});
