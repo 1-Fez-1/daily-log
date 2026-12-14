@@ -385,7 +385,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 80 · update diary when a food changes</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 81 · adjust foods from MyFoodData</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -443,6 +443,8 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <h2>Saved foods</h2>
       <div class="row" style="margin:0 0 10px"><button type="button" id="sfNew" class="primary">+ New food</button><button type="button" id="sfScan">&#128247; Scan or import</button></div>
       <div id="sfForm" hidden>
+      <div class="sfmfd"><div class="row"><input id="sfMfd" type="url" placeholder="Adjust with a MyFoodData link" autocapitalize="off" autocorrect="off" aria-label="MyFoodData link to adjust this food"><button type="button" id="sfMfdGo">Import</button></div>
+      <label class="row muted" style="gap:8px;align-items:center;font-size:13px;margin:0 0 8px"><input type="checkbox" id="sfMfdOnly" checked style="width:auto;min-height:0"> Only vitamins &amp; minerals (keep my calories and macros)</label></div>
       <div class="sfadd">
         <input id="sfN" placeholder="Food name" aria-label="Saved food name">
         <div class="refrow" id="sfRef"><span>Label values are for</span><input id="sfRA" type="number" min="0" step="any" inputmode="decimal" value="100" aria-label="Amount the label values are for"><select id="sfRU" aria-label="Unit"><option value="g">g</option><option value="ml">ml</option><option value="">item</option></select></div>
@@ -1055,34 +1057,57 @@ const FDC_MAP={fiber:['291'],vitA:['320'],vitC:['401'],vitD:['328'],vitE:['323']
 const fdcU=u=>{u=String(u||'').toLowerCase().replace('µ','u');return u==='ug'?'mcg':u};
 function fdcId(t){t=String(t||'').trim();if(/^\d{4,9}$/.test(t))return t;
   const m=t.match(/(?:nutrition-facts|nutrition-comparison|food-details|fdcId=|fdc_id=|\/food\/)\/?(\d{4,9})/i)||t.match(/myfooddata[^\s]*?\/(\d{4,9})/i);return m?m[1]:''}
-async function mfdImport(){
-  const id=fdcId($('scMfd').value);if(!id)return scMsg('Paste a MyFoodData food page link (it contains a number such as 173944), a USDA FoodData Central link, or just the number.');
+/* fetch one USDA food (per 100 g/ml); calls say(msg) and returns null on any problem */
+async function mfdFetch(id,say){
   let key='DEMO_KEY';try{key=localStorage.getItem('dailylog.fdcKey')||'DEMO_KEY'}catch(e){}
-  scMsg('Importing from USDA FoodData Central…');
+  say('Importing from USDA FoodData Central…');
   try{
     const r=await fetch('https://api.nal.usda.gov/fdc/v1/food/'+id+'?api_key='+encodeURIComponent(key));
-    if(r.status===404)return scMsg('Food '+id+' is not in the USDA database. MyFoodData foods from other sources (Open Food Facts, restaurant or user entries) cannot be imported this way. Try the barcode lookup instead.');
-    if(r.status===429)return scMsg('Too many lookups on the shared demo key. Wait an hour, or add your own free key under "USDA key (optional)".');
-    if(r.status===403)return scMsg('The USDA key was refused. Check the key under "USDA key (optional)", or clear it to use the demo key.');
-    if(!r.ok)return scMsg('Import failed ('+r.status+'). Try again later.');
+    if(r.status===404){say('Food '+id+' is not in the USDA database. MyFoodData foods from other sources (Open Food Facts, restaurant or user entries) cannot be imported this way.');return null}
+    if(r.status===429){say('Too many lookups on the shared demo key. Wait an hour, or add your own free key under "USDA key (optional)" in the scanner.');return null}
+    if(r.status===403){say('The USDA key was refused. Check the key under "USDA key (optional)" in the scanner, or clear it to use the demo key.');return null}
+    if(!r.ok){say('Import failed ('+r.status+'). Try again later.');return null}
     const j=await r.json(),N={};
     (j.foodNutrients||[]).forEach(x=>{const n=x.nutrient||{},num=String(n.number||x.nutrientNumber||x.number||''),v=x.amount??x.value;if(num&&v!=null&&!isNaN(+v))N[num]={v:+v,u:fdcU(n.unitName||x.unitName)}});
     const get=(nums,to)=>{for(const n of nums){const x=N[n];if(!x)continue;let v=x.v;if(to&&UNIT[x.u]&&UNIT[to])v=v*UNIT[x.u]/UNIT[to];return v}return null};
     let kcal=get(['208']);if(kcal==null)kcal=get(['958'])??get(['957']);if(kcal==null){const kj=get(['268']);if(kj!=null)kcal=kj/4.184}
-    if(kcal==null&&get(['203'],'g')==null)return scMsg('That food has no nutrient data in USDA FoodData Central.');
-    const r1=x=>Math.round((x||0)*10)/10,u={};
-    NUTS.forEach(([k,,unit])=>{const m=FDC_MAP[k];if(!m)return;let v=get(m,unit);if(v==null&&k==='vitD'){const iu=get(['324']);if(iu!=null)v=iu/40}if(v>0)u[k]=Math.round(v*100)/100});
-    const isMl=/^ml$/i.test(j.servingSizeUnit||''),ru=isMl?'ml':'g';
-    const nm=[j.brandName||j.brandOwner,j.description].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
-    const water=get(['255'],'g');
+    if(kcal==null&&get(['203'],'g')==null){say('That food has no nutrient data in USDA FoodData Central.');return null}
+    const u={};
+    NUTS.forEach(([k,,unit])=>{const m=FDC_MAP[k];if(!m)return;let v=get(m,unit);if(v==null&&k==='vitD'){const iu=get(['324']);if(iu!=null)v=iu/40}if(v>0)u[k]=v});
     const pp=(j.foodPortions||[]).find(p=>p.gramWeight>0);
-    const portion=pp?' Typical portion: '+[pp.amount&&pp.amount!==1?pp.amount:'',pp.portionDescription||pp.modifier||(pp.measureUnit&&pp.measureUnit.name!=='undetermined'?pp.measureUnit.name:'')||'portion'].filter(Boolean).join(' ')+' = '+Math.round(pp.gramWeight)+' g.':'';
-    setForm({n:nm||('USDA food '+id),k:kcal||0,p:r1(get(['203'],'g')),c:r1(get(['205'],'g')),f:r1(get(['204'],'g')),u,ra:100,ru},
-      'Imported from USDA FoodData Central (ID '+id+', '+(j.dataType||'USDA')+'), values per 100 '+ru+' including '+Object.keys(u).length+' vitamins and minerals.'+portion+' Check the values, then press Save food.');
-    if(water>0)$('sfW').value=Math.round(water*10)/10;
-    $('scMfd').value='';
-  }catch(e){scMsg('Could not reach USDA FoodData Central. Check your internet connection and try again.')}
+    return{id,dataType:j.dataType||'USDA',name:[j.brandName||j.brandOwner,j.description].filter(Boolean).join(' ').replace(/\s+/g,' ').trim(),
+      k:kcal||0,p:get(['203'],'g')||0,c:get(['205'],'g')||0,f:get(['204'],'g')||0,u,water:get(['255'],'g')||0,ru:/^ml$/i.test(j.servingSizeUnit||'')?'ml':'g',
+      pg:pp?pp.gramWeight:0,portion:pp?[pp.amount&&pp.amount!==1?pp.amount:'',pp.portionDescription||pp.modifier||(pp.measureUnit&&pp.measureUnit.name!=='undetermined'?pp.measureUnit.name:'')||'portion'].filter(Boolean).join(' ')+' = '+Math.round(pp.gramWeight)+' g':''};
+  }catch(e){say('Could not reach USDA FoodData Central. Check your internet connection and try again.');return null}
 }
+async function mfdImport(){
+  const id=fdcId($('scMfd').value);if(!id)return scMsg('Paste a MyFoodData food page link (it contains a number such as 173944), a USDA FoodData Central link, or just the number.');
+  const x=await mfdFetch(id,scMsg);if(!x)return;
+  const r1=v=>Math.round((v||0)*10)/10,u={};Object.entries(x.u).forEach(([k,v])=>u[k]=Math.round(v*100)/100);
+  setForm({n:x.name||('USDA food '+id),k:x.k,p:r1(x.p),c:r1(x.c),f:r1(x.f),u,ra:100,ru:x.ru},
+    'Imported from USDA FoodData Central (ID '+id+', '+x.dataType+'), values per 100 '+x.ru+' including '+Object.keys(u).length+' vitamins and minerals.'+(x.portion?' Typical portion: '+x.portion+'.':'')+' Check the values, then press Save food.');
+  if(x.water>0)$('sfW').value=Math.round(x.water*10)/10;
+  $('scMfd').value='';
+}
+/* adjust the food open in the form with MyFoodData values, scaled to its "label values are for" amount */
+async function sfMfdApply(){
+  const say=t=>{$('sfMsg').textContent=t},id=fdcId($('sfMfd').value);
+  if(!id)return say('Paste a MyFoodData food page link (it contains a number such as 173944), a USDA link, or just the number.');
+  const x=await mfdFetch(id,say);if(!x)return;
+  let ru=$('sfRU').value,ra=num($('sfRA').value)||0,sc,note='';
+  if(ru==='g'||ru==='ml'){sc=ra/100;if(ru!==x.ru)note=' USDA gives this per 100 '+x.ru+', treated as the same as '+ru+'.'}
+  else if(x.pg){sc=x.pg/100;note=' Your food is counted in items, so one item is taken as the USDA typical portion ('+x.portion+').'}
+  else return say('Your food is counted in items and USDA has no typical portion for it. Set "Label values are for" to grams first, then import again.');
+  if(!(sc>0))return say('Enter the amount in "Label values are for" first, then import again.');
+  const only=$('sfMfdOnly').checked,r2=v=>Math.round(v*100)/100;
+  NUTS.forEach(([k])=>{if(FDC_MAP[k]){const v=x.u[k];$('sfu_'+k).value=v>0?r2(v*sc):''}});
+  if(x.water>0)$('sfW').value=Math.round(x.water*sc*10)/10;
+  if(!only){$('sfEU').value='kcal';$('sfk').value=Math.round(x.k*sc*10)/10;$('sfp').value=Math.round(x.p*sc*10)/10;$('sfc').value=Math.round(x.c*sc*10)/10;$('sff').value=Math.round(x.f*sc*10)/10;try{enHint('sf')}catch(_){}}
+  document.querySelector('#sfForm details.micro').open=true;$('sfMfd').value='';
+  say('Filled in from USDA "'+x.name+'" for '+(ru?ra+' '+ru:'1 item')+': '+Object.keys(x.u).length+' vitamins and minerals'+(only?'':', plus calories and macros')+'.'+note+' Check the values, then press Save food.');
+}
+$('sfMfdGo').onclick=sfMfdApply;
+$('sfMfd').addEventListener('keydown',ev=>{if(ev.key==='Enter')sfMfdApply()});
 $('scMfdGo').onclick=mfdImport;
 $('scMfd').addEventListener('keydown',ev=>{if(ev.key==='Enter')mfdImport()});
 try{$('scKey').value=localStorage.getItem('dailylog.fdcKey')||''}catch(e){}
