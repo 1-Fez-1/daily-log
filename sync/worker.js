@@ -80,20 +80,7 @@ export default{async fetch(req,env){
     if(!data)return json({error:'No backup saved yet'},404);
     return json({at:(JSON.parse((await env.STORE.get(old?'backupMeta:prev':'backupMeta'))||'{}')).at||0,data});
   }
-  if(u.pathname==='/page'){
-    /* fetch a MyFoodData page for the app and return its readable text (phones cannot read other sites directly) */
-    let t;try{t=new URL(u.searchParams.get('url')||'')}catch(e){return json({error:'Bad link'},400)}
-    if(t.protocol!=='https:'||!/(^|\.)myfooddata\.com$/i.test(t.hostname))return json({error:'Only MyFoodData links can be read'},400);
-    const r=await fetch(t.toString(),{headers:{'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1','Accept':'text/html'},redirect:'follow'});
-    if(!r.ok)return json({error:'MyFoodData answered '+r.status},502);
-    const html=(await r.text()).slice(0,3000000);
-    const ent=x=>x.replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&micro;|&#181;/g,'µ').replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n));
-    const title=ent(((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)||html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'').replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
-    const text=ent(html.replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi,' ').replace(/<\/(tr|p|div|li|h[1-6]|table|section|dt|dd)>|<br\s*\/?>/gi,'\n').replace(/<\/t[dh]>/gi,'  ').replace(/<[^>]+>/g,' '))
-      .split('\n').map(l=>l.replace(/[ \t]+/g,' ').trim()).filter(Boolean).join('\n');
-    return json({title,text:text.slice(0,200000)});
-  }
-
+  if(u.pathname==='/inspect'&&req.method==='POST'){
     try{
       const {from,to}=await req.json(),tok=await accessToken(env),all=await listAll(tok);
       const rows=all.map(d=>{const n=d.nutritionLog||{},iv=n.interval||{};return {id:String(d.name||'').split('/').pop(),food:n.foodDisplayName||(n.food?'(food db)':''),kcal:n.energy&&n.energy.kcal,meal:n.mealType||'',start:iv.startTime||'',civil:iv.civilStartTime||null,src:(d.dataSource&&(d.dataSource.platform||''))+(d.dataSource&&d.dataSource.application?'/'+JSON.stringify(d.dataSource.application).slice(0,40):'')}}).filter(x=>x.start>=from&&x.start<to);
