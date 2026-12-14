@@ -385,7 +385,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 81 · adjust foods from MyFoodData</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 82 · import any MyFoodData food</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -1080,20 +1080,55 @@ async function mfdFetch(id,say){
       pg:pp?pp.gramWeight:0,portion:pp?[pp.amount&&pp.amount!==1?pp.amount:'',pp.portionDescription||pp.modifier||(pp.measureUnit&&pp.measureUnit.name!=='undetermined'?pp.measureUnit.name:'')||'portion'].filter(Boolean).join(' ')+' = '+Math.round(pp.gramWeight)+' g':''};
   }catch(e){say('Could not reach USDA FoodData Central. Check your internet connection and try again.');return null}
 }
+/* read any MyFoodData page through the sync server, returned in the same per-100 shape as mfdFetch */
+async function mfdPage(link,say){
+  const c=ghGet();if(!c.url||!c.key){say('This food is not in USDA. Reading other MyFoodData foods needs your sync server: fill in the server address and private key under Google Health sync & cloud backup.');return null}
+  say('Reading the MyFoodData page\u2026');
+  try{
+    const r=await fetch(c.url+'/page?url='+encodeURIComponent(link),{headers:{'X-Key':c.key}}),j=await r.json().catch(()=>({}));
+    if(r.status===404){say('Your sync server needs the newest worker.js to read MyFoodData pages. Paste it into Cloudflare and deploy.');return null}
+    if(!r.ok){say('Could not read the page: '+String(j.error||r.status).slice(0,160));return null}
+    return mfdParsePage(j.text||'',j.title||'',say);
+  }catch(e){say('Could not reach your sync server.');return null}
+}
+function mfdParsePage(text,title,say){
+  const lab=parseLabel(text,0);
+  const sv=(text.match(/serving\s*size[^\n]*?\((\d+(?:\.\d+)?)\s*(g|ml)\)/i)||text.match(/serving\s*size[^\n]*?(\d+(?:\.\d+)?)\s*(g|ml)\b/i)||text.match(/\((\d+(?:\.\d+)?)\s*(g|ml)\)/i));
+  const g=sv?parseFloat(sv[1]):(lab.ra&&lab.ru?lab.ra:0),ru=sv?sv[2].toLowerCase():(lab.ru||'g');
+  if(!(lab.k||lab.p||lab.c||lab.f)){say('Could not find nutrition values on that MyFoodData page.');return null}
+  if(!g){say('Found values on the page but not the serving size in grams, so they cannot be scaled.');return null}
+  const per=100/g,u={};Object.entries(lab.u).forEach(([k,v])=>u[k]=v*per);
+  const wm=text.match(/\bwater\b[^\n\d]{0,20}(\d+(?:\.\d+)?)\s*g\b/i);
+  const name=(title||'').replace(/\s*(nutrition facts|calories|[-|:].*myfooddata.*)\s*$/i,'').replace(/^nutrition facts (for )?/i,'').trim();
+  return{id:'page',dataType:'MyFoodData page',name,k:(lab.k||lab.p*4+lab.c*4+lab.f*9)*per,p:lab.p*per,c:lab.c*per,f:lab.f*per,u,water:wm?parseFloat(wm[1])*per:0,ru:ru==='ml'?'ml':'g',pg:g,portion:'serving = '+g+' '+ru};
+}
+/* USDA first; a MyFoodData link whose food USDA lacks (or names differently) is read from the page instead */
+async function mfdGet(input,say){
+  const link=String(input||'').trim(),isMfd=/myfooddata\.com/i.test(link),id=fdcId(link);
+  if(!id&&!isMfd){say('Paste a MyFoodData food page link, a USDA FoodData Central link, or a USDA number.');return null}
+  if(id){let quiet='';const x=await mfdFetch(id,t=>{quiet=t;if(!isMfd)say(t)});
+    if(x){if(!isMfd)return x;
+      const c=ghGet();if(!c.url||!c.key)return x;
+      try{const r=await fetch(c.url+'/page?url='+encodeURIComponent(link),{headers:{'X-Key':c.key}});if(r.ok){const j=await r.json(),w=s=>new Set(String(s).toLowerCase().split(/[^a-z]+/).filter(v=>v.length>=4));
+        const a=w(j.title),b=w(x.name);if(!a.size||[...a].some(v=>b.has(v)))return x;
+        return mfdParsePage(j.text||'',j.title||'',say)||x}}catch(_){}
+      return x}
+    if(!isMfd)return null;
+    if(!/not in the USDA/.test(quiet)){say(quiet);return null}}
+  return mfdPage(link,say);
+}
 async function mfdImport(){
-  const id=fdcId($('scMfd').value);if(!id)return scMsg('Paste a MyFoodData food page link (it contains a number such as 173944), a USDA FoodData Central link, or just the number.');
-  const x=await mfdFetch(id,scMsg);if(!x)return;
+  const x=await mfdGet($('scMfd').value,scMsg);if(!x)return;const id=x.id;
   const r1=v=>Math.round((v||0)*10)/10,u={};Object.entries(x.u).forEach(([k,v])=>u[k]=Math.round(v*100)/100);
   setForm({n:x.name||('USDA food '+id),k:x.k,p:r1(x.p),c:r1(x.c),f:r1(x.f),u,ra:100,ru:x.ru},
-    'Imported from USDA FoodData Central (ID '+id+', '+x.dataType+'), values per 100 '+x.ru+' including '+Object.keys(u).length+' vitamins and minerals.'+(x.portion?' Typical portion: '+x.portion+'.':'')+' Check the values, then press Save food.');
+    (id==='page'?'Imported from the MyFoodData page, converted to values per 100 ':'Imported from USDA FoodData Central (ID '+id+', '+x.dataType+'), values per 100 ')+x.ru+' including '+Object.keys(u).length+' vitamins and minerals.'+(x.portion?' Typical portion: '+x.portion+'.':'')+' Check the values, then press Save food.');
   if(x.water>0)$('sfW').value=Math.round(x.water*10)/10;
   $('scMfd').value='';
 }
 /* adjust the food open in the form with MyFoodData values, scaled to its "label values are for" amount */
 async function sfMfdApply(){
-  const say=t=>{$('sfMsg').textContent=t},id=fdcId($('sfMfd').value);
-  if(!id)return say('Paste a MyFoodData food page link (it contains a number such as 173944), a USDA link, or just the number.');
-  const x=await mfdFetch(id,say);if(!x)return;
+  const say=t=>{$('sfMsg').textContent=t};
+  const x=await mfdGet($('sfMfd').value,say);if(!x)return;
   let ru=$('sfRU').value,ra=num($('sfRA').value)||0,sc,note='';
   if(ru==='g'||ru==='ml'){sc=ra/100;if(ru!==x.ru)note=' USDA gives this per 100 '+x.ru+', treated as the same as '+ru+'.'}
   else if(x.pg){sc=x.pg/100;note=' Your food is counted in items, so one item is taken as the USDA typical portion ('+x.portion+').'}
@@ -1104,7 +1139,7 @@ async function sfMfdApply(){
   if(x.water>0)$('sfW').value=Math.round(x.water*sc*10)/10;
   if(!only){$('sfEU').value='kcal';$('sfk').value=Math.round(x.k*sc*10)/10;$('sfp').value=Math.round(x.p*sc*10)/10;$('sfc').value=Math.round(x.c*sc*10)/10;$('sff').value=Math.round(x.f*sc*10)/10;try{enHint('sf')}catch(_){}}
   document.querySelector('#sfForm details.micro').open=true;$('sfMfd').value='';
-  say('Filled in from USDA "'+x.name+'" for '+(ru?ra+' '+ru:'1 item')+': '+Object.keys(x.u).length+' vitamins and minerals'+(only?'':', plus calories and macros')+'.'+note+' Check the values, then press Save food.');
+  say('Filled in from '+(x.id==='page'?'MyFoodData':'USDA')+' "'+x.name+'" for '+(ru?ra+' '+ru:'1 item')+': '+Object.keys(x.u).length+' vitamins and minerals'+(only?'':', plus calories and macros')+'.'+note+' Check the values, then press Save food.');
 }
 $('sfMfdGo').onclick=sfMfdApply;
 $('sfMfd').addEventListener('keydown',ev=>{if(ev.key==='Enter')sfMfdApply()});
