@@ -384,7 +384,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 76 · feel scores rescaled</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 77 · all essential vitamins and minerals</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -823,7 +823,7 @@ $('sfList').addEventListener('change',ev=>{
   const f=db.foods[+t.dataset.sf],amt=num(t.closest('.sf').querySelector('.amt input').value)||fref(f).a,m=+t.value;
   const e=addScaled(f,m,amt);save();render();$('sfMsg').textContent='Added '+e.n+' to '+MEALS[m]+'.';
 });
-const NUTS=[['fiber','Fiber','g',28],['vitA','Vitamin A','mcg',900],['vitC','Vitamin C','mg',90],['vitD','Vitamin D','mcg',20],['vitE','Vitamin E','mg',15],['vitK','Vitamin K','mcg',120],['b6','Vitamin B6','mg',1.7],['b12','Vitamin B12','mcg',2.4],['folate','Folate','mcg',400],['calcium','Calcium','mg',1300],['iron','Iron','mg',18],['magnesium','Magnesium','mg',420],['potassium','Potassium','mg',4700],['zinc','Zinc','mg',11],['sodium','Sodium','mg',2300],['orac','ORAC antioxidants','µmol TE',5000]];
+const NUTS=[['fiber','Fiber','g',28],['vitA','Vitamin A','mcg',900],['vitC','Vitamin C','mg',90],['vitD','Vitamin D','mcg',20],['vitE','Vitamin E','mg',15],['vitK','Vitamin K','mcg',120],['b1','Thiamin (B1)','mg',1.2],['b2','Riboflavin (B2)','mg',1.3],['b3','Niacin (B3)','mg',16],['b5','Pantothenic acid (B5)','mg',5],['b6','Vitamin B6','mg',1.7],['biotin','Biotin (B7)','mcg',30],['folate','Folate (B9)','mcg',400],['b12','Vitamin B12','mcg',2.4],['choline','Choline','mg',550],['calcium','Calcium','mg',1300],['iron','Iron','mg',18],['magnesium','Magnesium','mg',420],['potassium','Potassium','mg',4700],['zinc','Zinc','mg',11],['sodium','Sodium','mg',2300],['phosphorus','Phosphorus','mg',1250],['chloride','Chloride','mg',2300],['selenium','Selenium','mcg',55],['copper','Copper','mg',0.9],['manganese','Manganese','mg',2.3],['iodine','Iodine','mcg',150],['chromium','Chromium','mcg',35],['molybdenum','Molybdenum','mcg',45],['orac','ORAC antioxidants','µmol TE',5000]];
 $('sfMicro').innerHTML='<div><label for="sfW">Water content (ml)</label><input id="sfW" type="number" min="0" step="any" inputmode="decimal"></div>'+NUTS.map(([k,n,u])=>`<div><label for="sfu_${k}">${n} (${u})</label><input id="sfu_${k}" type="number" min="0" step="any"></div>`).join('');
 function readMicro(){const u={};NUTS.forEach(([k])=>{const v=num($('sfu_'+k).value);if(v>0)u[k]=v});return u}
 function clearMicro(){$('sfW').value='';NUTS.forEach(([k])=>$('sfu_'+k).value='')}
@@ -876,8 +876,8 @@ function setForm(f,note){
   clearMicro();let has=false;NUTS.forEach(([k])=>{if(f.u&&f.u[k]){$('sfu_'+k).value=f.u[k];has=true}});
   document.querySelector('details.micro').open=has;$('sfSave').textContent='Save food';$('sfMsg').textContent=note;{const rf=fref(f);$('sfRU').value=rf.u;$('sfRA').value=rf.a;$('sfRA').hidden=!rf.u}$('sfN').focus();
 }
-const OFF={fiber:'fiber',vitA:'vitamin-a',vitC:'vitamin-c',vitD:'vitamin-d',vitE:'vitamin-e',vitK:'vitamin-k',b6:'vitamin-b6',b12:'vitamin-b12',folate:'vitamin-b9',calcium:'calcium',iron:'iron',magnesium:'magnesium',potassium:'potassium',zinc:'zinc',sodium:'sodium'};
-const LRE={fiber:'fi[bp](?:er|re)',vitA:'vitamin\\s*a',vitC:'vitamin\\s*c',vitD:'vitamin\\s*d',vitE:'vitamin\\s*e',vitK:'vitamin\\s*k',b6:'vitamin\\s*b-?6',b12:'vitamin\\s*b-?12',folate:'(?:folate|folic acid)',calcium:'calcium',iron:'iron',magnesium:'magnesium',potassium:'potassium',zinc:'zinc',sodium:'sodium'};
+const OFF={fiber:'fiber',vitA:'vitamin-a',vitC:'vitamin-c',vitD:'vitamin-d',vitE:'vitamin-e',vitK:'vitamin-k',b6:'vitamin-b6',b12:'vitamin-b12',folate:'vitamin-b9',calcium:'calcium',iron:'iron',magnesium:'magnesium',potassium:'potassium',zinc:'zinc',sodium:'sodium',b1:'vitamin-b1',b2:'vitamin-b2',b3:'vitamin-pp',b5:'pantothenic-acid',biotin:'biotin',choline:'choline',phosphorus:'phosphorus',chloride:'chloride',selenium:'selenium',copper:'copper',manganese:'manganese',iodine:'iodine',chromium:'chromium',molybdenum:'molybdenum'};
+const LRE={fiber:'fi[bp](?:er|re)',vitA:'vitamin\\s*a',vitC:'vitamin\\s*c',vitD:'vitamin\\s*d',vitE:'vitamin\\s*e',vitK:'vitamin\\s*k',b6:'vitamin\\s*b-?6',b12:'vitamin\\s*b-?12',folate:'(?:folate|folic acid)',calcium:'calcium',iron:'iron',magnesium:'magnesium',potassium:'potassium',zinc:'zinc',sodium:'sodium',b1:'(?:thiamine?|vitamin\\s*b-?1(?!\\d))',b2:'(?:riboflavin|vitamin\\s*b-?2)',b3:'(?:niacin|vitamin\\s*b-?3)',b5:'(?:pantothenic acid|vitamin\\s*b-?5)',biotin:'(?:biotin|vitamin\\s*b-?7)',choline:'choline',phosphorus:'phosphorus',chloride:'chloride',selenium:'selenium',copper:'copper',manganese:'manganese',iodine:'iodine',chromium:'chromium',molybdenum:'molybdenum'};
 const UNIT={g:1,mg:1e-3,mcg:1e-6};
 async function lookup(code){
   scMsg('Looking up '+code+'\u2026');
@@ -955,7 +955,7 @@ $('fpScan').onclick=()=>{closeFP();$('scan').hidden=false;scMsg('')};
 $('scClose').onclick=scClose;
 
 /* Import from MyFoodData / USDA FoodData Central (MyFoodData food pages use USDA FDC IDs) */
-const FDC_MAP={fiber:['291'],vitA:['320'],vitC:['401'],vitD:['328'],vitE:['323'],vitK:['430'],b6:['415'],b12:['418'],folate:['435','417'],calcium:['301'],iron:['303'],magnesium:['304'],potassium:['306'],zinc:['309'],sodium:['307']};
+const FDC_MAP={fiber:['291'],vitA:['320'],vitC:['401'],vitD:['328'],vitE:['323'],vitK:['430'],b6:['415'],b12:['418'],folate:['435','417'],calcium:['301'],iron:['303'],magnesium:['304'],potassium:['306'],zinc:['309'],sodium:['307'],b1:['404'],b2:['405'],b3:['406'],b5:['410'],biotin:['416'],choline:['421'],phosphorus:['305'],selenium:['317'],copper:['312'],manganese:['315'],iodine:['314']};
 const fdcU=u=>{u=String(u||'').toLowerCase().replace('µ','u');return u==='ug'?'mcg':u};
 function fdcId(t){t=String(t||'').trim();if(/^\d{4,9}$/.test(t))return t;
   const m=t.match(/(?:nutrition-facts|nutrition-comparison|food-details|fdcId=|fdc_id=|\/food\/)\/?(\d{4,9})/i)||t.match(/myfooddata[^\s]*?\/(\d{4,9})/i);return m?m[1]:''}
