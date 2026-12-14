@@ -318,6 +318,7 @@ body.kp-open #fp{padding-bottom:var(--kp-h,0px)}
 
 .fpscan{width:100%;margin-top:6px;background:var(--soft);border:0;color:var(--ink);font-weight:600;min-height:44px;border-radius:10px}
 #toast{display:flex;align-items:center;white-space:nowrap}body:has(#fp:not([hidden])) #toast{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
+#toast.wide{white-space:normal;flex-wrap:wrap;width:calc(100% - 32px);max-width:420px;border-radius:16px;justify-content:center;text-align:center}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;margin-left:12px;padding:4px 2px;min-height:0;font-size:14px}
 body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink) 16%,var(--surface,#fff))!important;box-shadow:0 0 0 2px var(--ink) inset;border-radius:8px}
 .stepRow{display:flex;align-items:center;gap:10px}.stepRow input{width:140px;font-size:20px;font-weight:600}
@@ -384,7 +385,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 79 · better label reader</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 80 · update diary when a food changes</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -609,7 +610,7 @@ const showM4=d=>db.m4[d]||(db.days[d]||[]).some(e=>e.m===3);
 const SH={k:'kcal',p:'P',c:'C',f:'F'},openM=new Set(),openOnly=m=>{openM.clear();openM.add(m)};
 const fmtV=(f,x)=>f==='k'?Math.round(x):Math.round(x*10)/10;
 let toastT=null;
-function toast(t,undo){const el=$('toast');el.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{el.hidden=true;undo()};el.appendChild(b)}el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},undo?5000:2400)}
+function toast(t,undo){const el=$('toast');el.classList.remove('wide');el.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{el.hidden=true;undo()};el.appendChild(b)}el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},undo?5000:2400)}
 const mkPU=(e,a)=>({k:e.k/a,p:e.p/a,c:e.c/a,f:e.f/a,w:(e.w||0)/a,u:e.u?Object.fromEntries(Object.entries(e.u).map(([k,v])=>[k,v/a])):undefined});
 function applyAmt(e,a){const q=e.pu;e.a=a;e.k=q.k*a;e.p=q.p*a;e.c=q.c*a;e.f=q.f*a;e.w=q.w?q.w*a:undefined;e.u=q.u?Object.fromEntries(Object.entries(q.u).map(([k,v])=>[k,v*a])):undefined}
 let quickList=[];
@@ -734,6 +735,21 @@ function resolveFood(txt){
   if(kind==='x'||(kind==='u'&&unit!==rf.u))return null;
   return{food,amt:amt??rf.a};
 }
+/* after a saved food changes: refresh that food's entries in the diary (amounts kept, nutrition recalculated) */
+function foodEntries(f,onlyDay){const rf=fref(f),nm=f.n.toLowerCase(),ru=rf.u||'items',out=[];
+  (onlyDay?[onlyDay]:Object.keys(db.days)).forEach(d=>(db.days[d]||[]).forEach(e=>{if(e&&String(e.n).toLowerCase()===nm&&(e.ru||'items')===ru&&+e.a>0)out.push(e)}));return out}
+function refreshEntries(f,onlyDay){const rf=fref(f),list=foodEntries(f,onlyDay);
+  list.forEach(e=>{const sc=e.a/rf.a;e.k=f.k*sc;e.p=f.p*sc;e.c=f.c*sc;e.f=f.f*sc;if(f.u)e.u=scaleU(f.u,sc);else delete e.u;if(f.w)e.w=f.w*sc;else delete e.w;e.pu=mkPU(e,e.a)});
+  return list.length}
+function offerRefresh(f){
+  const today=$('date').value,all=foodEntries(f).length,td=foodEntries(f,today).length;if(!all)return false;
+  const el=$('toast');el.classList.add('wide');el.textContent='Saved '+f.n+'. Update it in your diary too?';
+  const mk=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{el.hidden=true;fn()};el.appendChild(b)};
+  const done=n=>{save();render();toast('Updated '+n+' diary entr'+(n===1?'y':'ies'))};
+  if(td)mk('This day ('+td+')',()=>done(refreshEntries(f,today)));
+  if(all>td)mk('All days ('+all+')',()=>done(refreshEntries(f)));
+  mk('No',()=>{});
+  el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},10000);return true}
 function addScaled(f,m,amt){
   const rf=fref(f),sc=amt/rf.a;
   if(m===3)db.m4[$('date').value]=true;
@@ -809,7 +825,7 @@ $('sfSave').onclick=()=>{
   const u=readMicro();if(Object.keys(u).length)e.u=u;{const w=num($('sfW').value);if(w>0)e.w=w}
   const i=db.foods.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());if(i<0)db.foods.push(e);else db.foods[i]=e;
   sfClear();
-  $('sfMsg').textContent='';$('sfForm').hidden=true;save();render();toast('Saved '+n);
+  $('sfMsg').textContent='';$('sfForm').hidden=true;save();render();if(!(i>=0&&offerRefresh(e)))toast('Saved '+n);
 };
 function sfClear(){['sfN','sfk','sfp','sfc','sff'].forEach(id=>$(id).value='');$('sfW')&&($('sfW').value='');$('sfEU').value='kcal';$('sfEc').textContent='';clearMicro();$('sfRU').value='g';$('sfRA').value=100;$('sfRA').hidden=false;$('sfSave').textContent='Save food';$('sfMsg').textContent=''}
 $('sfCancel').onclick=()=>{sfClear();document.querySelector('details.micro').open=false;$('sfForm').hidden=true;toast('Cancelled')};
@@ -1129,7 +1145,7 @@ function nfSave(add){
   const u={};NUTS.forEach(([k])=>{const v=num($('nfu_'+k).value);if(v>0)u[k]=v});if(Object.keys(u).length)e.u=u;{const w=num($('nfW').value);if(w>0)e.w=w}
   const i=db.foods.findIndex(x=>x.n.toLowerCase()===n.toLowerCase());if(i<0)db.foods.push(e);else db.foods[i]=e;
   if(add)addScaled(e,+$('nfM').value,amt);
-  save();$('nf').hidden=true;render();if(!add)toast('Saved '+n);
+  save();$('nf').hidden=true;render();if(!add&&!(i>=0&&offerRefresh(e)))toast('Saved '+n);
 }
 $('nfRU').onchange=()=>{if($('nfRU').value&&+$('nfRA').value===1)$('nfRA').value=100;nfUnit()};$('nfRA').oninput=nfUnit;
 $('sfRU').onchange=()=>{const u=$('sfRU').value;$('sfRA').hidden=!u;if(!u)$('sfRA').value=1;else if(+$('sfRA').value===1)$('sfRA').value=100};
