@@ -384,7 +384,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 78 · recover deleted foods</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 79 · better label reader</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -489,7 +489,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
     <div class="row"><input id="scMfd" type="url" placeholder="Or paste a MyFoodData or USDA link" autocapitalize="off" autocorrect="off" aria-label="MyFoodData or USDA food link"><button id="scMfdGo">Import</button></div>
     <details style="margin:0 0 8px"><summary class="muted" style="font-size:13px">USDA key (optional)</summary><p class="muted" style="font-size:12px;margin:6px 0">Imports use a shared demo key that allows about 30 lookups an hour. For more, get a free key at api.data.gov and paste it here.</p><input id="scKey" autocapitalize="off" autocorrect="off" placeholder="Your api.data.gov key" style="width:100%"></details>
     <div class="row"><select id="scBasis" aria-label="Barcode values basis"><option value="serving">Barcode values: per serving</option><option value="100g">Barcode values: per 100 g</option></select></div>
-    <div class="row"><select id="scCol" aria-label="Label column"><option value="0">Label with two columns: use the first (per serving)</option><option value="1">Label with two columns: use the second (per 100 g)</option></select></div>
+    <div class="row"><select id="scCol" aria-label="Label column"><option value="auto">Label columns: pick automatically (prefers per 100 g)</option><option value="0">Label columns: use the first</option><option value="1">Label columns: use the second</option></select></div>
     <p class="muted" style="margin:0 0 6px">Tip for photos: lay the label flat, fill the frame, use good light and avoid glare. Labels with kJ only are converted to calories.</p>
     <textarea id="scTxt" rows="6" hidden style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" aria-label="Text read from the label"></textarea>
     <div class="row"><button id="scReparse" hidden>Use this text</button></div>
@@ -914,14 +914,31 @@ async function lookup(code){
       'Found in Open Food Facts, values '+(useServing?'per serving'+(p.serving_size?' ('+p.serving_size+')':''):'per 100 '+ru0)+'. Community data can be wrong, so check it, then press Save food.');
   }catch(e){scMsg('Lookup failed. Check your internet connection.')}
 }
+function labelClean(t){
+  t=String(t||'').replace(/[|\[\]{}]/g,' ').replace(/\u03bc/g,'\u00b5').replace(/[\u2013\u2014]/g,'-')
+   .replace(/(\d)[Oo](?=[.,]?\d)/g,'$10').replace(/([\s(<])[Oo](?=[.,]\d)/g,'$10')
+   .replace(/(\d)[lI|](?=\d)/g,'$11').replace(/(^|[\s(<])[lI](?=\d)/gm,'$11').replace(/(\d)[S](?=\d)/g,'$15')
+   .replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d)\s*[,:;'`\u00b7]\s*(\d)/g,'$1.$2')
+   .replace(/(^|[^\d.])(\d{1,3}) (\d{1,2})\s*(g|mg|mcg|\u00b5g)\b/gm,'$1$2.$3$4')
+   .replace(/\b(?:nil|trace|tr)\b/gi,'0').replace(/less\s*than\s*/gi,'<')
+   .replace(/(\d)\s*k\s*[jJ]\b/g,'$1kJ').replace(/(\d)\s*[mM]\s*[gG]\b/g,'$1mg');
+  const h=t.search(/nutrition(?:al)?\s*(?:information|info|facts|panel|declaration)|average\s*quantity|avg\.?\s*qty|typical\s*values/i);
+  if(h>0)t=t.slice(h);
+  const ing=t.search(/\bingredients?\s*[:.]/i);if(ing>200)t=t.slice(0,ing);
+  return t;
+}
+function labelCols(t){
+  const a=t.search(/per\s*serv(?:ing|e)|quantity\s*per\s*serv|per\s*\d+\s*(?:g|ml)\s*serv/i),b=t.search(/per\s*100\s*(?:g|ml|m1)|\/\s*100\s*(?:g|ml)|100\s*(?:g|ml)\b/i);
+  return {serv:a,h100:b,two:a>=0&&b>=0,c100:a>=0&&b>=0?(b>a?1:0):(b>=0?0:-1)};
+}
 function parseLabel(t,col=0){
-  t=t.replace(/[|]/g,' ').replace(/\u03bc/g,'\u00b5').replace(/(\d)[Oo](?=\d)/g,(m,a)=>a+'0');
+  t=labelClean(t);
   const vals=(m,needUnit)=>{
     const rest=t.slice(m.index+m[0].length).split('\n');
-    const get=ln=>{const out=[],re=/(\d+(?:[.,]\d+)?)\s*(kj|kcal|cal|mcg|\u00b5g|ug|mg|g)?/gi;let x;
+    const get=ln=>{const out=[],re=/(<\s*)?(\d+(?:[.,]\d+)?)\s*(kj|kcal|cal|mcg|\u00b5g|ug|mg|g)?/gi;let x;
       while((x=re.exec(ln))&&out.length<4){
-        if(/^\s*%/.test(ln.slice(re.lastIndex))||(needUnit&&!x[2]))continue;
-        out.push({v:parseFloat(x[1].replace(',','.')),u:(x[2]||'').toLowerCase()});
+        if(/^\s*%/.test(ln.slice(re.lastIndex))||(needUnit&&!x[3]))continue;
+        const v=parseFloat(x[2].replace(',','.'));out.push({v:x[1]?v/2:v,u:(x[3]||'').toLowerCase().replace('\u00b5g','mcg').replace('ug','mcg')});
       }return out};
     let o=get(rest[0].slice(0,70));if(!o.length)o=get((rest[1]||'').slice(0,70));return o;
   };
@@ -944,13 +961,14 @@ function parseLabel(t,col=0){
     if(x){const v=x.v*UNIT[x.u]/UNIT[unit];if(v>0)r.u[k]=Math.round(v*100)/100}
   });
   if(!r.u.sodium){const s=pick(first('salt',true).filter(y=>UNIT[y.u]));if(s)r.u.sodium=Math.round(s.v*UNIT[s.u]/UNIT.g*400)}
-  if(col===1){r.ra=100;r.ru=/per\s*100\s*ml/i.test(t)?'ml':'g'}
+  const lc=labelCols(t);r.cols=lc;
+  if(lc.c100===col||(col===1&&lc.c100<0)){r.ra=100;r.ru=/(?:per|\/)\s*100\s*m[l1]/i.test(t)?'ml':'g'}
   else{const sl=t.match(/serv(?:ing|e)\s*size([^\n]*)/i)||t.match(/per\s*serv(?:ing|e)([^\n]*)/i),sm=sl&&sl[1].match(/(\d+(?:[.,]\d+)?)\s*(g|ml)\b/i);if(sm){r.ra=parseFloat(sm[1].replace(',','.'));r.ru=sm[2].toLowerCase()}}
   return r;
 }
 async function prep(file){
   const url=URL.createObjectURL(file),img=new Image();img.src=url;await img.decode();
-  const sc=Math.min(2200/Math.max(img.width,img.height),2.5),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+  const sc=Math.min(3000/Math.max(img.width,img.height),3),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
   const c=document.createElement('canvas');c.width=w;c.height=h;
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
   const id=x.getImageData(0,0,w,h),d=id.data,hist=new Uint32Array(256),n=w*h;
@@ -961,14 +979,55 @@ async function prep(file){
   x.putImageData(id,0,0);return c;
 }
 const score=r=>(r.k>0)+(r.p>0)+(r.c>0)+(r.f>0);
+/* how believable a parse is: energy should roughly match 4p+4c+9f, and per-100 values cannot add up past 100 g */
+function labelSane(r){
+  let w=[];const est=r.p*4+r.c*4+r.f*9;
+  if(r.k>0&&est>0){const q=r.k/est;if(q<0.6||q>1.6)w.push('energy does not match protein, carbs and fat')}
+  if(r.ra===100&&r.ru==='g'&&r.p+r.c+r.f>105)w.push('protein, carbs and fat add up to more than 100 g per 100 g');
+  if(r.k>950&&r.ra===100)w.push('energy looks too high for 100 g');
+  return w;
+}
+/* fix a dropped decimal point (12.5 read as 125) */
+function labelFixDec(r,other,ratio){
+  const fx=[];const near=(q,t)=>q>t*0.75&&q<t*1.33;
+  const fixOne=(get,set,name)=>{const a=get(r),b=other?get(other):0;if(!(a>0))return;
+    if(b>0&&ratio){const q=a/(b*ratio);for(const d of [10,100])if(near(q,d)){set(r,a/d);fx.push(name);return}}};
+  if(other&&ratio){
+    [['p','protein'],['c','carbs'],['f','fat'],['k','energy']].forEach(([k,n])=>fixOne(x=>x[k],(x,v)=>x[k]=Math.round(v*100)/100,n));
+    NUTS.forEach(([k,n])=>fixOne(x=>x.u[k],(x,v)=>x.u[k]=Math.round(v*1000)/1000,n));
+  }
+  /* energy check: if one macro divided by 10 or 100 makes energy match, use that */
+  const est=x=>x.p*4+x.c*4+x.f*9,ok=x=>x.k>0&&est(x)>0&&x.k/est(x)>0.8&&x.k/est(x)<1.25;
+  if(r.k>0&&est(r)>0&&!ok(r)){
+    let done=false;for(const k of ['p','c','f'])for(const d of [10,100]){if(done||!(r[k]>=1))continue;const t={...r,[k]:r[k]/d};if(ok(t)){r[k]=Math.round(r[k]/d*100)/100;fx.push({p:'protein',c:'carbs',f:'fat'}[k]);done=true}}
+    if(!done)for(const d of [10,100]){if(done)break;const t={...r,k:r.k/d};if(ok(t)){r.k=Math.round(r.k/d);fx.push('energy');done=true}}
+  }
+  if(r.ra===100&&r.ru==='g')['p','c','f'].forEach(k=>{while(r[k]>100){r[k]=r[k]/10;fx.push({p:'protein',c:'carbs',f:'fat'}[k])}});
+  if(fx.length)r.decFix=[...new Set(fx)];
+  return r;
+}
+function parseLabelAuto(text,mode){
+  if(mode!=='auto'){const c=+mode,a=parseLabel(text,c),b=parseLabel(text,1-c);return labelFixDec(a,b,labelRatio(a,b))}
+  const lc=labelCols(labelClean(text)),order=lc.c100>=0?[lc.c100,1-lc.c100]:[0,1],tries=order.map(c=>parseLabel(text,c));
+  const rank=r=>score(r)*10-labelSane(r).length*6;
+  const ratio=labelRatio(tries[0],tries[1]);
+  labelFixDec(tries[0],tries[1],ratio);labelFixDec(tries[1],tries[0],ratio&&1/ratio);
+  let best=tries[0];if(rank(tries[1])>rank(best))best=tries[1];
+  return best;
+}
+/* expected size ratio between two columns, from the serving size (per 100 g column / per serving column) */
+function labelRatio(a,b){const sv=(a.ra&&a.ra!==100)?a.ra:(b.ra&&b.ra!==100)?b.ra:0;if(!sv)return 0;return a.ra===100?100/sv:sv/100}
 function finish(text){
-  const col=+$('scCol').value,r=parseLabel(text,col);
+  const mode=$('scCol').value,r=parseLabelAuto(text,mode);
+  $('scTxt').value=text;$('scTxt').hidden=false;$('scReparse').hidden=false;
+  if(!r.k&&(r.p||r.c||r.f)){r.k=Math.round(r.p*4+r.c*4+r.f*9);r.kEst=1}
   if(!score(r)){
     $('scTxt').value=text;$('scTxt').hidden=false;$('scReparse').hidden=false;
     return scMsg('No nutrition values found in the text I read (shown below). Fix any mistakes in the text and press "Use this text", or retake the photo with the label flat, in good light and in focus.');
   }
   const miss=[['protein',r.p],['carbs',r.c],['fat',r.f]].filter(x=>!x[1]).map(x=>x[0]);
-  setForm(r,'Read from the label ('+(col?'second':'first')+' column'+(r.ra?', values for '+r.ra+' '+r.ru:', serving size not found: check "Label values are for"')+'). '+(miss.length?'Could not find: '+miss.join(', ')+'. ':'')+'Check every number against the label, add a name, then press Save food.');
+  const warn=labelSane(r);
+  setForm(r,'Read from the label'+(r.ra?' (values for '+r.ra+' '+r.ru+')':' (serving size not found: check "Label values are for")')+'. '+(r.kEst?'Energy not found, worked out from protein, carbs and fat. ':'')+(r.decFix?'Fixed a missing decimal point in: '+r.decFix.join(', ')+'. ':'')+(miss.length?'Could not find: '+miss.join(', ')+'. ':'')+(warn.length?'Please check: '+warn.join('; ')+'. ':'')+'The text I read is below the scanner; fix it and press "Use this text" to read again. Check every number against the label, add a name, then press Save food.');
 }
 $('sfScan').onclick=()=>{$('scan').hidden=false;scMsg('')};
 $('sfNew').onclick=()=>{$('sfForm').hidden=true;openNF(0,'',0);$('nf').classList.add('nfo')};
@@ -1039,7 +1098,7 @@ $('scFile').onchange=async()=>{
     let best='',bs=-1;
     for(const psm of ['6','4','11']){
       await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
-      const {data}=await w.recognize(cv),s=score(parseLabel(data.text,+$('scCol').value));
+      const {data}=await w.recognize(cv),pr=parseLabelAuto(data.text,$('scCol').value),s=score(pr)-(labelSane(pr).length?1:0);
       if(s>bs){best=data.text;bs=s}
       if(s>=4)break;
     }
