@@ -385,7 +385,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 83 · USDA-only import</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 84 · meal finish times</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -560,7 +560,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
 const KEY='dailylog.v1',MEALS=['Meal 1','Meal 2','Meal 3','Meal 4','Snacks'],F=['k','p','c','f'],LBL={k:'kcal',p:'P g',c:'C g',f:'F g'};
 let db={goals:{k:2000},split:{p:30,f:25},days:{},weights:{},foods:[],meals:[],m4:{},water:{},waterGoal:2000,recipes:[],sleep:{},notes:{},feel:{},mt:{},bm:{},med:{},steps:{},medTaken:{}};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-db.mt=db.mt||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
+db.mt=db.mt||{};db.mf=db.mf||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
 /* one-time-safe tidy: removes exact duplicate medication lines within a day and gives unit-less doses the unit used for the same medicine elsewhere */
 function medClean(){
   const norm=x=>String(x==null?'':x).trim().replace(/\s+/g,' '),parse=d=>{const m=norm(d).match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:m[1],u:m[2].trim()}:null};
@@ -628,7 +628,7 @@ function calcQuick(){
 }
 function build(){
   calcQuick();
-  const d=$('date').value,list=db.days[d]||[],fe=(db.feel||{})[d]||{},mtm=(db.mt||{})[d]||{};
+  const d=$('date').value,list=db.days[d]||[],fe=(db.feel||{})[d]||{},mtm=(db.mt||{})[d]||{},mfm=(db.mf||{})[d]||{};
   const opts='<option value="">Add a recipe…</option>'+db.recipes.map((x,i)=>`<option value="${i}">${esc(x.n)}</option>`).join('');
   let h=`<thead><tr><th>Food</th>${F.map(f=>`<th>${SH[f]}</th>`).join('')}<th></th></tr></thead>`;
   MEALS.forEach((name,m)=>{
@@ -642,7 +642,8 @@ function build(){
         +`<td><button class="del" data-i="${i}" aria-label="Remove ${esc(q.n)}">×</button></td></tr>`});
     h+=`<tr class="ar"><td colspan="6"><input class="n" readonly placeholder="+ Add food" aria-label="Add food to ${name}"></td></tr>`;
     h+=`<tr class="fl"><td colspan="6"><span class="tl2">How do you feel after ${name}? (1\u201310)${/snack/i.test(name)?' \u00b7 optional':''}</span><div class="fbtns">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="fb${fe[m]===v?' on':''}" data-v="${v}" aria-pressed="${fe[m]===v}">${v}</button>`).join('')}</div></td></tr>`;
-    h+=`<tr class="mtr"><td colspan="6"><span class="tl2">Time eaten (optional)</span><div class="mtl"><div class="tsel" data-mt="${mtm[m]||''}"><select data-p="h" aria-label="${name} hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} minutes">${mOpts}</select></div><button class="mnow">Now</button>${mtm[m]?'<button class="mclr">Clear</button>':''}</div></td></tr>`;
+    h+=`<tr class="mtr"><td colspan="6"><span class="tl2">Started (optional)</span><div class="mtl" data-w="mt"><div class="tsel" data-mt="${mtm[m]||''}"><select data-p="h" aria-label="${name} start hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} start minutes">${mOpts}</select></div><button class="mnow">Now</button>${mtm[m]?'<button class="mclr">Clear</button>':''}</div>
+<span class="tl2">Finished (optional)${mealDur(mtm[m],mfm[m])?' \u00b7 took '+mealDur(mtm[m],mfm[m]):''}</span><div class="mtl" data-w="mf"><div class="tsel" data-mt="${mfm[m]||''}"><select data-p="h" aria-label="${name} finish hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} finish minutes">${mOpts}</select></div><button class="mnow">Now</button>${mfm[m]?'<button class="mclr">Clear</button>':''}</div></td></tr>`;
     if(m===3)h+=`<tr class="tl"><td colspan="6"><div><button class="m4off">Remove Meal 4</button></div></td></tr>`;
     h+=`<tr class="dnrow"><td colspan="6"><div class="dnw"><button class="done">Done \u25b4</button>${items.length?`<button class="clx" aria-label="Clear all foods in ${name}" title="Clear all foods">\u2715</button>`:''}</div></td></tr></tbody>`;
   });
@@ -777,7 +778,9 @@ function copyFrom(m,btn){
   save();render();toast('Copied '+src.length+(src.length>1?' foods':' food')+(m===null?'':' to '+MEALS[m]));
 }
 const sheet=$('sheet');
-function setMT(m,v){const d=$('date').value,o=(db.mt[d]=db.mt[d]||{});if(v)o[m]=v;else delete o[m];if(!Object.keys(o).length)delete db.mt[d];save();build();totals()}
+function setMT(m,v,w='mt'){const d=$('date').value,S=(db[w]=db[w]||{}),o=(S[d]=S[d]||{});if(v)o[m]=v;else delete o[m];if(!Object.keys(o).length)delete S[d];save();build();totals()}
+function mealMin(a,b){if(!a||!b)return null;const t=x=>{const[h,mi]=x.split(':').map(Number);return h*60+mi};let d=t(b)-t(a);if(d<0)d+=1440;return d}
+function mealDur(a,b){const d=mealMin(a,b);if(d==null)return '';return (d>=60?Math.floor(d/60)+'h ':'')+String(d%60).padStart(d>=60?2:1,'0')+'m'}
 sheet.addEventListener('click',ev=>{
   const gh=ev.target.closest('tr.gh');
   if(gh){const tb0=gh.closest('tbody'),m0=+tb0.dataset.m;if(ev.target.closest('button.cp')){copyFrom(m0);return}openM.has(m0)?openM.delete(m0):openOnly(m0);build();totals();return}
@@ -785,8 +788,8 @@ sheet.addEventListener('click',ev=>{
   if(it&&!ev.target.closest('button.del')){openEA(+it.dataset.i);return}
   const b=ev.target.closest('button');if(!b)return;
   const tb=b.closest('tbody'),m=tb&&tb.dataset.m!==undefined?+tb.dataset.m:null,d=$('date').value;
-  if(b.classList.contains('mnow')){const n=new Date(),mm=Math.round(n.getMinutes()/5)*5;n.setMinutes(mm);setMT(m,String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'));return}
-  if(b.classList.contains('mclr')){setMT(m,'');return}
+  if(b.classList.contains('mnow')){const n=new Date(),mm=Math.round(n.getMinutes()/5)*5;n.setMinutes(mm);setMT(m,String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),b.closest('.mtl').dataset.w||'mt');return}
+  if(b.classList.contains('mclr')){setMT(m,'',b.closest('.mtl').dataset.w||'mt');return}
   if(b.classList.contains('st')){if(ev.detail===0)stepIt(b);return}
   if(b.classList.contains('done')){openM.delete(m);build();totals();return}
   if(b.classList.contains('fb')){const fe=(db.feel[d]=db.feel[d]||{}),v=+b.dataset.v;if(fe[m]===v)delete fe[m];else fe[m]=v;if(!Object.keys(fe).length)delete db.feel[d];save();build();totals();return}
@@ -805,7 +808,7 @@ sheet.addEventListener('click',ev=>{
 });
 sheet.addEventListener('change',ev=>{
   const t=ev.target;
-  if(t.dataset.p&&t.closest('.mtl')){const ts=t.closest('.tsel'),h=ts.querySelector('[data-p=h]').value,mi=ts.querySelector('[data-p=m]').value;setMT(+t.closest('tbody').dataset.m,h===''?'':h+':'+mi);return}
+  if(t.dataset.p&&t.closest('.mtl')){const ts=t.closest('.tsel'),h=ts.querySelector('[data-p=h]').value,mi=ts.querySelector('[data-p=m]').value;setMT(+t.closest('tbody').dataset.m,h===''?'':h+':'+mi,t.closest('.mtl').dataset.w||'mt');return}
   if(t.classList.contains('sm')&&t.value!==''){const m=+t.closest('tbody').dataset.m,r=db.recipes[+t.value];recEntry(r,m,1,r.servings);openOnly(m);save();render();toast('Added '+r.n+' to '+MEALS[m]);return}
 });
 function renderFoods(){
@@ -1594,11 +1597,11 @@ function buildExport(n){
     if(bits.length)L.push('  '+bits.join(' | '));
     const med=medFor(d);if(med.list.length)L.push('  Medications: '+med.list.map(x=>{const reg=medReg(x),tk=medTakenQ(d,x);return x.n+(x.d?' '+x.d:'')+(reg===0?' as needed':reg>1?' x'+reg+'/day':'')+(tk!==reg?(reg===0?' (taken '+tk+'x)':' (taken '+tk+' of '+reg+')'):'')}).join('; ')+(med.assumed?' (carried forward)':''));
     if(db.notes[d])L.push('  Notes: '+String(db.notes[d]).replace(/\s+/g,' ').trim());
-    const mt=db.mt[d]||{},fe=db.feel[d]||{};
+    const mt=db.mt[d]||{},mf=(db.mf||{})[d]||{},fe=db.feel[d]||{};
     MEALS.forEach((nm,m)=>{
       const items=list.filter(e=>(e.m??0)===m);if(!items.length&&!fe[m])return;
       const k=Math.round(sum(items).k);
-      L.push('  '+nm+(mt[m]?' at '+mt[m]:'')+(fe[m]?', feel '+fe[m]+'/10':'')+(items.length?' ('+k+' kcal): '+items.map(e=>baseName(e.n)+' '+amtLabel(e)).join('; '):''));
+      L.push('  '+nm+(mt[m]?' at '+mt[m]:'')+(mf[m]?(mt[m]?', finished '+mf[m]+' (took '+mealDur(mt[m],mf[m])+')':', finished '+mf[m]):'')+(fe[m]?', feel '+fe[m]+'/10':'')+(items.length?' ('+k+' kcal): '+items.map(e=>baseName(e.n)+' '+amtLabel(e)).join('; '):''));
     });
     L.push('');
   });
@@ -1659,11 +1662,11 @@ $('bkImport').onclick=()=>{
     Object.assign(db.m4,d.m4||{},db.m4);Object.keys(d.steps||{}).forEach(k=>{if(db.steps[k]==null)db.steps[k]=d.steps[k]});Object.keys(d.medTaken||{}).forEach(k=>{if(!db.medTaken[k])db.medTaken[k]=d.medTaken[k]});
     Object.keys(d.water||{}).forEach(k=>{if(!(db.water[k]||[]).length)db.water[k]=d.water[k]});
     (d.recipes||[]).forEach(r=>{if(!db.recipes.some(x=>x.n.toLowerCase()===r.n.toLowerCase()))db.recipes.push(r)});
-    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
+    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
     (d.foods||[]).forEach(f=>{if(!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
     (d.meals||[]).forEach(m=>{if(!db.meals.some(x=>x.n.toLowerCase()===m.n.toLowerCase()))db.meals.push(m)});
   }
-  db.mt=db.mt||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
+  db.mt=db.mt||{};db.mf=db.mf||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
 };
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
