@@ -281,14 +281,14 @@ input,select,textarea,.ar td input.n,.tl select,.tl input,.fa input,.amtc input,
 .kpg button{min-height:0;height:100%;width:100%;font-size:22px;font-weight:500;border-radius:12px;background:var(--soft);border:0;color:var(--ink);padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .kpg .kz{grid-column:span 2}.kpg .kpa{grid-row:2/5;grid-column:4;background:var(--ink);color:var(--bg);font-size:17px}
 body.kp-open{padding-bottom:var(--kp-h,0px)}body.kp-open #ea,body.kp-open #nf,body.kp-open #scan,body.kp-open #ms{padding-bottom:var(--kp-h,0px)}
-.remind{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px 12px;margin:0 0 10px}
-.remind .rh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.remind .rl{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.remind .rc{font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;background:var(--ink);color:var(--bg);padding:0 5px}
-.remind .rch{display:flex;flex-wrap:wrap;gap:6px}
-.remind .rch button{min-height:32px;padding:0 12px;font-size:14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);width:auto;flex:0 0 auto}
+.remind{display:flex;align-items:flex-start;gap:6px;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:5px 4px 5px 6px;margin:0 0 10px}
+.remind .rch{display:flex;flex-wrap:nowrap;gap:5px;flex:1;min-width:0;overflow:hidden}
+.remind.open .rch{flex-wrap:wrap}
+.remind .rch button{min-height:30px;padding:0 10px;font-size:13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);width:auto;flex:0 0 auto;white-space:nowrap}
 .remind .rch button:first-child{border-color:var(--ink);font-weight:600}
-.remind button.rx{margin-left:auto;min-height:28px;width:28px;border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0}
+.remind .rch button[hidden]{display:none}
+.remind button.rmore{min-height:30px;padding:0 9px;font-size:12px;font-weight:600;border-radius:999px;border:0;background:var(--line);color:var(--muted);width:auto;flex:0 0 auto}
+.remind button.rx{min-height:30px;width:26px;border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;padding:0;flex:0 0 auto}
 .pulse{animation:pls 2.2s ease-out}@keyframes pls{0%,55%{box-shadow:0 0 0 3px rgba(255,190,40,.75);background-color:rgba(255,200,60,.22)}100%{box-shadow:0 0 0 3px rgba(255,190,40,0)}}
 .fl td.pulse{box-shadow:none;animation:plsb 2.2s ease-out}@keyframes plsb{0%,55%{background:rgba(255,200,60,.35)}100%{background:transparent}}
 .mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.mrow:last-of-type{border-bottom:0}
@@ -400,7 +400,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 97 · tidier reminders</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 98 · one-line reminders</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -1462,7 +1462,7 @@ $('kp').addEventListener('click',ev=>{if(ev.detail===0)kpKey(ev.target.closest('
 })();
 
 /* reminders for missing feel / BM / sleep */
-const mealsTxt=ms=>{const n=ms.map(m=>MEALS[m]);return n.every(x=>/^Meal \d+$/.test(x))?'Meal '+n.map(x=>x.slice(5)).join(', '):n.join(', ')};
+const mealsTxt=ms=>{const n=ms.map(m=>MEALS[m]);return n.every(x=>/^Meal \d+$/.test(x))?'M'+n.map(x=>x.slice(5)).join(', '):n.join(', ')};
 function remMissing(){
   const d=$('date').value,today=iso(new Date());if(d>today)return[];
   const out=[],list=db.days[d]||[],fe=db.feel[d]||{};
@@ -1475,17 +1475,19 @@ function remMissing(){
    const nf=used.filter(m=>st[m]&&!fn[m]);if(nf.length)out.unshift({k:'mfin',t:'Finish \u00b7 '+mealsTxt(nf),m:nf[0]});
    const nt=used.filter(m=>!st[m]);if(nt.length)out.unshift({k:'mtime',t:'Start \u00b7 '+mealsTxt(nt),m:nt[0]})}
   const ms=[...new Set(list.map(e=>e.m??0))].sort((a,b)=>a-b).filter(m=>!fe[m]&&!/snack/i.test(MEALS[m]));
-  if(ms.length)out.push({k:'feel',t:'Symptoms \u00b7 '+mealsTxt(ms),m:ms[0]});
+  if(ms.length)out.push({k:'feel',t:'Sx \u00b7 '+mealsTxt(ms),m:ms[0]});
   const bm=db.bm[d]||{};
   if(!bm.y&&!bm.n&&(d<today||new Date().getHours()>=18))out.push({k:'bm',t:'BM'});
   return out;
 }
+let remOpen=false;
 function renderRem(){
   const el=$('remBar');if(!el)return;
   const d=$('date').value;let dis='';try{dis=localStorage.getItem('dailylog.rem')||''}catch(e){}
   const miss=dis===d?[]:remMissing();
   el.hidden=!miss.length;if(!miss.length)return;
-  el.innerHTML='<div class="rh"><span class="rl">Don’t forget</span><span class="rc">'+miss.length+'</span><button class="rx" data-r="x" aria-label="Dismiss reminders for this day">×</button></div><div class="rch">'+miss.map(x=>`<button data-r="${x.k}"${x.m!==undefined?` data-m="${x.m}"`:''}>${esc(x.t)}</button>`).join('')+'</div>';
+  const more=miss.length-2,open=remOpen&&more>0;el.classList.toggle('open',open);
+  el.innerHTML='<div class="rch">'+miss.map((x,i)=>`<button data-r="${x.k}"${x.m!==undefined?` data-m="${x.m}"`:''}${!open&&i>=2?' hidden':''}>${esc(x.t)}</button>`).join('')+'</div>'+(more>0?`<button class="rmore" data-r="more" aria-expanded="${open}" aria-label="${open?'Show fewer reminders':'Show '+more+' more reminders'}">${open?'Less':'+'+more}</button>`:'')+'<button class="rx" data-r="x" aria-label="Dismiss reminders for this day">×</button>';
 }
 function goTo(el){
   if(!el)return;const dash=document.querySelector('.dash'),off=52;
@@ -1496,6 +1498,7 @@ $('medOk').onclick=()=>{const d=$('date').value;db.medOk=db.medOk||{};if(medLogg
 $('remBar').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const r=b.dataset.r;
   if(r==='x'){try{localStorage.setItem('dailylog.rem',$('date').value)}catch(e){}renderRem();return}
+  if(r==='more'){remOpen=!remOpen;renderRem();return}
   if(r==='feel'){const m=+b.dataset.m;openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .fl td`)||document.querySelector(`tbody[data-m="${m}"] .fl`)),60);return}
   if(r==='food'){setTab('log');setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
   if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;setTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
