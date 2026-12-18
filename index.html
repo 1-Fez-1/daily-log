@@ -396,7 +396,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 93 · meal speed</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 94 · finish time reminder</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -1465,7 +1465,8 @@ function remMissing(){
   {if(!db.weights[d])out.push({k:'weight',t:'Weight'})}
   if(!list.length&&late(12))out.push({k:'food',t:'Log food'});
   {const st=db.mt[d]||{},fn=(db.mf||{})[d]||{},used=[...new Set(list.map(e=>e.m??0))].filter(m=>!/snack/i.test(MEALS[m])).sort((a,b)=>a-b);
-   const nt=used.filter(m=>!st[m]||(!fn[m]&&d<today));if(nt.length)out.push({k:'mtime',t:'Meal times ('+nt.map(m=>MEALS[m]).join(', ')+')',m:nt[0]})}
+   const nf=used.filter(m=>st[m]&&!fn[m]);if(nf.length)out.unshift({k:'mfin',t:'Finish time ('+nf.map(m=>MEALS[m]).join(', ')+')',m:nf[0]});
+   const nt=used.filter(m=>!st[m]);if(nt.length)out.push({k:'mtime',t:'Start time ('+nt.map(m=>MEALS[m]).join(', ')+')',m:nt[0]})}
   if(medFor(d).list.length&&!medLogged(d)&&late(20))out.push({k:'med',t:'Medications'});
   const ms=[...new Set(list.map(e=>e.m??0))].sort((a,b)=>a-b).filter(m=>!fe[m]&&!/snack/i.test(MEALS[m]));
   if(ms.length)out.push({k:'feel',t:'Physical feel ('+ms.map(m=>MEALS[m]).join(', ')+')',m:ms[0]});
@@ -1491,7 +1492,7 @@ $('remBar').addEventListener('click',ev=>{
   if(r==='x'){try{localStorage.setItem('dailylog.rem',$('date').value)}catch(e){}renderRem();return}
   if(r==='feel'){const m=+b.dataset.m;openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .fl td`)||document.querySelector(`tbody[data-m="${m}"] .fl`)),60);return}
   if(r==='food'){setTab('log');setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
-  if(r==='mtime'){const m=+b.dataset.m;setTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .mtr td`)),60);return}
+  if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;setTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
   if(r==='med'){setTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
   if(r==='weight'){setTab('diary');setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
   setTab('diary');setTimeout(()=>goTo($('bmCard')),60);
