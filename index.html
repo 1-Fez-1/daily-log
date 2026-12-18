@@ -33,6 +33,7 @@ button.primary{background:var(--p);border-color:var(--p);color:#fff;font-weight:
 .card h2{font:600 16px/1.3 Georgia,serif;margin:0 0 8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .nfo #nfAdd,.nfo .nfamt{display:none}.nfo #nfOnly{background:var(--ink);color:var(--bg)}
+.fpfin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:var(--soft)}.fpfin span{flex:1 1 100%;font-weight:600}.fpfin button{min-height:36px;padding:0 14px}.fpfin button[data-f=now]{background:var(--ink);color:var(--bg)}
 .dwrap{position:relative;display:flex;flex:1 1 auto;min-width:0}.dwrap input{pointer-events:none;flex:1;min-width:0}.dwrap #dateBtn{position:absolute;inset:0;width:100%;background:transparent;border:0;padding:0;min-height:0;opacity:0}
 #cal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60}
 #cal>div{background:var(--surface);color:var(--ink);width:100%;max-width:420px;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}
@@ -395,7 +396,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 92 · more reminders</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 93 · meal speed</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -435,7 +436,9 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
     <section class="card"><h2>Calories</h2><div id="chCal"></div></section>
     <section class="card"><h2>Macros (g)</h2><div class="lg"><span><i style="background:var(--pro)"></i>Protein</span><span><i style="background:var(--c)"></i>Carbs</span><span><i style="background:var(--f)"></i>Fat</span></div><div id="chMac"></div></section>
     <section class="card"><h2>Water (ml)</h2><div id="chWat"></div></section>
-    <section class="card"><h2>Feel after meals (1-10)</h2><div id="chFeel"></div></section>
+    <section class="card"><h2>Physical feel after meals (1-10)</h2><div id="chFeel"></div></section>
+    <section class="card"><h2>Meal duration</h2><div id="chDur"></div></section>
+    <section class="card"><h2>Eating speed</h2><div id="chSpd"></div></section>
     <section class="card"><h2>Weight (kg)</h2><div id="chWt"></div></section>
   </div>
 
@@ -513,6 +516,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
 <div id="kp" hidden role="group" aria-label="Number pad"><div class="kpg"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="bs" aria-label="Delete">⌫</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k=".">.</button><button type="button" data-k="0" class="kz">0</button><button type="button" class="kpa" id="kpAct">Done</button></div></div>
 <div id="fp" hidden>
   <div role="dialog" aria-modal="true" aria-label="Add food">
+    <div id="fpFin" class="fpfin" hidden></div>
     <div class="fph"><h2 id="fpT">Add food</h2><button id="fpX" aria-label="Done">✓</button></div>
     <input id="fpQ" type="search" placeholder="Search saved foods" autocomplete="off" aria-label="Search saved foods">
     <div id="fpList"></div>
@@ -651,9 +655,9 @@ function build(){
         +F.map(f=>`<td data-v="${f}">${fmtV(f,e[f])}</td>`).join('')
         +`<td><button class="del" data-i="${i}" aria-label="Remove ${esc(q.n)}">×</button></td></tr>`});
     h+=`<tr class="ar"><td colspan="6"><input class="n" readonly placeholder="+ Add food" aria-label="Add food to ${name}"></td></tr>`;
-    h+=`<tr class="fl"><td colspan="6"><span class="tl2">How do you feel after ${name}? (1\u201310)${/snack/i.test(name)?' \u00b7 optional':''}</span><div class="fbtns">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="fb${fe[m]===v?' on':''}" data-v="${v}" aria-pressed="${fe[m]===v}">${v}</button>`).join('')}</div></td></tr>`;
+    h+=`<tr class="fl"><td colspan="6"><span class="tl2">How does your body feel after ${name}? (1\u201310)${/snack/i.test(name)?' \u00b7 optional':''}</span><div class="fbtns">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="fb${fe[m]===v?' on':''}" data-v="${v}" aria-pressed="${fe[m]===v}">${v}</button>`).join('')}</div></td></tr>`;
     h+=`<tr class="mtr"><td colspan="6"><span class="tl2">Started (optional)</span><div class="mtl" data-w="mt"><div class="tsel" data-mt="${mtm[m]||''}"><select data-p="h" aria-label="${name} start hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} start minutes">${mOpts}</select></div><button class="mnow">Now</button>${mtm[m]?'<button class="mclr">Clear</button>':''}</div>
-<span class="tl2">Finished (optional)${mealDur(mtm[m],mfm[m])?' \u00b7 took '+mealDur(mtm[m],mfm[m]):''}</span><div class="mtl" data-w="mf"><div class="tsel" data-mt="${mfm[m]||''}"><select data-p="h" aria-label="${name} finish hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} finish minutes">${mOpts}</select></div><button class="mnow">Now</button>${mfm[m]?'<button class="mclr">Clear</button>':''}</div></td></tr>`;
+<span class="tl2">Finished (optional)${mealSpeed(d,m)?' \u00b7 '+mealSpeed(d,m):''}</span><div class="mtl" data-w="mf"><div class="tsel" data-mt="${mfm[m]||''}"><select data-p="h" aria-label="${name} finish hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} finish minutes">${mOpts}</select></div><button class="mnow">Now</button>${mfm[m]?'<button class="mclr">Clear</button>':''}</div></td></tr>`;
     if(m===3)h+=`<tr class="tl"><td colspan="6"><div><button class="m4off">Remove Meal 4</button></div></td></tr>`;
     h+=`<tr class="dnrow"><td colspan="6"><div class="dnw"><button class="done">Done \u25b4</button>${items.length?`<button class="clx" aria-label="Clear all foods in ${name}" title="Clear all foods">\u2715</button>`:''}</div></td></tr></tbody>`;
   });
@@ -720,8 +724,16 @@ function charts(){
     const wg=db.waterGoal||2000,mx=Math.max(wg,...A.map(x=>x.wa))*1.1,bw=CW/B,gy=cy(wg,0,mx);
     $('chWat').innerHTML=frame(lab(ds[0]),lab(end),Math.round(mx),0,A.map((x,i)=>x.wn?`<rect x="${G.l+i*bw+bw*.12}" y="${cy(x.wa,0,mx)}" width="${bw*.76}" height="${Math.max(0,G.t+CH-cy(x.wa,0,mx))}" rx="2" fill="var(--w)" opacity="${i===B-1?1:.6}"><title>${x.name}: ${Math.round(x.wa)} ml${per}</title></rect>`:'').join('')+`<line x1="${G.l}" x2="${G.W-G.r}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-dasharray="5 4"/>`+txt(G.W-G.r,gy-4,'goal '+wg),'Water');
   }
+  {const SM=bk.map(days=>{const du=[],sp=[];days.forEach(d=>MEALS.forEach((nm,m)=>{if(/snack/i.test(nm))return;const mi=mealMin((db.mt[d]||{})[m],((db.mf||{})[d]||{})[m]);if(!mi)return;du.push(mi/60);const k=mealKcal(d,m);if(k)sp.push(k/(mi/60))}));
+      return{dn:du.length,da:du.length?du.reduce((a,b)=>a+b,0)/du.length:0,sn:sp.length,sa:sp.length?sp.reduce((a,b)=>a+b,0)/sp.length:0}});
+   const by=MEALS.map((nm,m)=>{if(/snack/i.test(nm))return null;const v=ds.map(d=>mealMin((db.mt[d]||{})[m],((db.mf||{})[d]||{})[m])).filter(Boolean);return v.length?nm+' '+mealDur('00:00',String(Math.floor(v.reduce((a,b)=>a+b,0)/v.length/60)).padStart(2,'0')+':'+String(Math.round(v.reduce((a,b)=>a+b,0)/v.length%60)).padStart(2,'0')):null}).filter(Boolean);
+   if(!SM.some(x=>x.dn)){$('chDur').innerHTML=NONE('Set start and finish times on your meals to see this graph.');$('chSpd').innerHTML=NONE('Set start and finish times on your meals to see this graph.')}
+   else{const hi=Math.max(1,...SM.map(x=>x.da))*1.15;
+     $('chDur').innerHTML=(by.length?`<p class="muted" style="margin:0 0 4px">Average: ${by.join(' \u00b7 ')}</p>`:'')+frame(lab(ds[0]),lab(end),hi.toFixed(1),0,series(SM.map((x,i)=>x.dn?[i,x.da]:null).filter(Boolean),'var(--ink)',B,0,hi,names,'h per meal'+per),'Hours per meal');
+     if(!SM.some(x=>x.sn))$('chSpd').innerHTML=NONE('Meals with times and food logged show here.');
+     else{const sh=Math.max(...SM.map(x=>x.sa))*1.15||1;$('chSpd').innerHTML=`<p class="muted" style="margin:0 0 4px">Calories eaten per hour of eating. Higher means food is going in easier.</p>`+frame(lab(ds[0]),lab(end),Math.round(sh),0,series(SM.map((x,i)=>x.sn?[i,x.sa]:null).filter(Boolean),'var(--cal)',B,0,sh,names,'kcal/h'+per),'Calories per hour')}}}
   if(!A.some(x=>x.fn))$('chFeel').innerHTML=NONE('Rate how you feel after a meal to see this graph.');
-  else $('chFeel').innerHTML=frame(lab(ds[0]),lab(end),10,0,series(A.map((x,i)=>x.fn?[i,x.fa]:null).filter(Boolean),'var(--ink)',B,0,10,names,'/10'+per),'Feel after meals');
+  else $('chFeel').innerHTML=frame(lab(ds[0]),lab(end),10,0,series(A.map((x,i)=>x.fn?[i,x.fa]:null).filter(Boolean),'var(--ink)',B,0,10,names,'/10'+per),'Physical feel after meals');
   const wp=A.map((x,i)=>x.w!=null?[i,x.w]:null).filter(Boolean);
   if(wp.length<2)$('chWt').innerHTML=NONE('Enter your weight on two or more days in this range.');
   else{
@@ -789,6 +801,8 @@ function copyFrom(m,btn){
 }
 const sheet=$('sheet');
 function setMT(m,v,w='mt'){const d=$('date').value,S=(db[w]=db[w]||{}),o=(S[d]=S[d]||{});if(v)o[m]=v;else delete o[m];if(!Object.keys(o).length)delete S[d];save();build();totals()}
+const mealKcal=(d,m)=>(db.days[d]||[]).filter(e=>(e.m??0)===m).reduce((t,e)=>t+(+e.k||0),0);
+function mealSpeed(d,m){const st=(db.mt[d]||{})[m],fn=((db.mf||{})[d]||{})[m],min=mealMin(st,fn);if(!min)return '';const k=mealKcal(d,m);return 'took '+mealDur(st,fn)+(k?' \u00b7 '+Math.round(k/(min/60))+' kcal/h':'')}
 function mealMin(a,b){if(!a||!b)return null;const t=x=>{const[h,mi]=x.split(':').map(Number);return h*60+mi};let d=t(b)-t(a);if(d<0)d+=1440;return d}
 function mealDur(a,b){const d=mealMin(a,b);if(d==null)return '';return (d>=60?Math.floor(d/60)+'h ':'')+String(d%60).padStart(d>=60?2:1,'0')+'m'}
 sheet.addEventListener('click',ev=>{
@@ -1451,10 +1465,10 @@ function remMissing(){
   {if(!db.weights[d])out.push({k:'weight',t:'Weight'})}
   if(!list.length&&late(12))out.push({k:'food',t:'Log food'});
   {const st=db.mt[d]||{},fn=(db.mf||{})[d]||{},used=[...new Set(list.map(e=>e.m??0))].filter(m=>!/snack/i.test(MEALS[m])).sort((a,b)=>a-b);
-   const nt=used.filter(m=>!st[m]||(!fn[m]&&late(23)));if(nt.length)out.push({k:'mtime',t:'Meal times ('+nt.map(m=>MEALS[m]).join(', ')+')',m:nt[0]})}
+   const nt=used.filter(m=>!st[m]||(!fn[m]&&d<today));if(nt.length)out.push({k:'mtime',t:'Meal times ('+nt.map(m=>MEALS[m]).join(', ')+')',m:nt[0]})}
   if(medFor(d).list.length&&!medLogged(d)&&late(20))out.push({k:'med',t:'Medications'});
   const ms=[...new Set(list.map(e=>e.m??0))].sort((a,b)=>a-b).filter(m=>!fe[m]&&!/snack/i.test(MEALS[m]));
-  if(ms.length)out.push({k:'feel',t:'How you felt ('+ms.map(m=>MEALS[m]).join(', ')+')',m:ms[0]});
+  if(ms.length)out.push({k:'feel',t:'Physical feel ('+ms.map(m=>MEALS[m]).join(', ')+')',m:ms[0]});
   const bm=db.bm[d]||{};
   if(!bm.y&&!bm.n&&(d<today||new Date().getHours()>=18))out.push({k:'bm',t:'BM'});
   return out;
@@ -1574,7 +1588,17 @@ function renderFP(keep){
     const sub=x.r?`recipe · makes ${x.r.servings} · ${Math.round(recTot(x.r.items).k/x.r.servings)} kcal a serving`:`last ${amtLabel({a,ru:u})} · ${Math.round(fpPrev(x,a).split(' ')[0])} kcal`;
     return`<div class="fpr${sel?' sel':''}"><div class="fpm"><button class="fpn" data-k="${x.k}"><strong>${esc(x.n)}</strong><small>${sub}</small></button>${sel?'':`<button class="fpa" data-k="${x.k}" aria-label="Add ${esc(x.n)} at the same amount">Add</button>`}</div>${sel?`<div class="fpe"><div class="amtc"><button class="fpst" data-d="-${x.r||!fref(x.f).u?0.5:1}" aria-label="Less">−</button><input class="fa" type="text" inputmode="${KPM}" autocomplete="off" value="${a}" aria-label="Amount of ${esc(x.n)}"><button class="fpst" data-d="${x.r||!fref(x.f).u?0.5:1}" aria-label="More">+</button><span class="u">${u}</span><button class="fpgo">Add</button><span class="pvt">${fpPrev(x,a)}</span></div></div>`:''}</div>`}).join(''):'<p class="muted" style="margin:12px 4px">No saved food matches. Tap New food below.</p>';
 }
-function openFP(m){fpM=m;fpSel=null;fpMap=fpBuildMap();$('fpQ').value='';$('fpT').textContent='Add to '+MEALS[m];$('fp').hidden=false;renderFP();$('fpList').scrollTop=0;if(KPM!=='none')$('fpQ').focus()}
+function fpFinPrompt(m){const el=$('fpFin'),d=$('date').value,st=db.mt[d]||{},fn=(db.mf||{})[d]||{},list=db.days[d]||[];
+  const p=[...Array(m).keys()].reverse().find(i=>!/snack/i.test(MEALS[i])&&list.some(e=>(e.m??0)===i)&&!fn[i]);
+  if(p===undefined||/snack/i.test(MEALS[m])){el.hidden=true;return}
+  const now=new Date(),isToday=d===iso(now),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  el.innerHTML=`<span>When did ${esc(MEALS[p])} finish?</span>${isToday?`<button type="button" data-f="now">Just now</button>`:''}<button type="button" data-f="set">Set time</button><button type="button" data-f="x" aria-label="Skip">Skip</button>`;
+  el.hidden=false;
+  el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const f=b.dataset.f;
+    if(f==='now'){db.mf[d]=db.mf[d]||{};db.mf[d][p]=hm;if(!st[p]){}save();build();totals();el.hidden=true;toast(MEALS[p]+' finished at '+hm+(st[p]?' \u00b7 took '+mealDur(st[p],hm):''))}
+    else if(f==='set'){el.hidden=true;closeFP('fin');openOnly(p);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${p}"] .mtl[data-w=mf]`)),80)}
+    else el.hidden=true}}
+function openFP(m){fpM=m;setTimeout(()=>fpFinPrompt(m),0);fpSel=null;fpMap=fpBuildMap();$('fpQ').value='';$('fpT').textContent='Add to '+MEALS[m];$('fp').hidden=false;renderFP();$('fpList').scrollTop=0;if(KPM!=='none')$('fpQ').focus()}
 function closeFP(why){$('fp').hidden=true;fpSel=null;kpHide();if(why==='backdrop'||why==='key')toast('Menu closed ('+why+')')}
 function fpAdd(x,amt){
   if(!(amt>0)){toast('Enter an amount');return false}
@@ -1632,7 +1656,7 @@ function buildExport(n){
   L.push('Please analyse my daily log below and look for trends that might explain why I feel bad. Compare days I felt better with days I felt worse (food, nutrients, meal timing, sleep, water, BM, steps, medications). Consider next-day effects, say how confident you are, and note what I should track next. Correlations are not proof and this is not medical advice.');
   L.push('');
   L.push('DAILY LOG, '+used.length+' logged days between '+days[0]+' and '+days[days.length-1]);
-  L.push('Feel scores are 1-10 (10 = best), rated after each meal. Amounts are as eaten; nutrient values are day totals. Goals: '+g.k+' kcal, P '+g.p+' g, C '+g.c+' g, F '+g.f+' g.');
+  L.push('Feel scores are 1-10 ratings of PHYSICAL symptoms after each meal (10 = feels physically good, 1 = very unwell); they reflect gut and body symptoms, not mood. Meal durations are start to finish. Amounts are as eaten; nutrient values are day totals. Goals: '+g.k+' kcal, P '+g.p+' g, C '+g.c+' g, F '+g.f+' g.');
   L.push('');
   used.forEach(d=>{
     const list=db.days[d]||[],tot=sum(list),dt=new Date(d+'T12:00:00');
