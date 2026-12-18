@@ -395,7 +395,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 91 · small swipe transition</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 92 · more reminders</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -423,7 +423,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <summary><span class="medh">Medications</span><span class="medsum" id="medSum"></span></summary>
       <p class="muted" id="medNote" style="margin:0 0 10px;font-size:13px"></p>
       <div id="medList"></div>
-      <button id="medAdd" type="button" class="medaddb">+ Add medication</button>
+      <button id="medOk" type="button" class="medaddb">✓ All taken as listed</button><button id="medAdd" type="button" class="medaddb">+ Add medication</button>
       <datalist id="medlist"></datalist>
     </details>
   </div>
@@ -570,7 +570,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
 const KEY='dailylog.v1',MEALS=['Meal 1','Meal 2','Meal 3','Meal 4','Snacks'],F=['k','p','c','f'],LBL={k:'kcal',p:'P g',c:'C g',f:'F g'};
 let db={goals:{k:2000},split:{p:30,f:25},days:{},weights:{},foods:[],meals:[],m4:{},water:{},waterGoal:2000,recipes:[],sleep:{},notes:{},feel:{},mt:{},bm:{},med:{},steps:{},medTaken:{}};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-db.mt=db.mt||{};db.mf=db.mf||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
+db.mt=db.mt||{};db.mf=db.mf||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
 /* one-time-safe tidy: removes exact duplicate medication lines within a day and gives unit-less doses the unit used for the same medicine elsewhere */
 function medClean(){
   const norm=x=>String(x==null?'':x).trim().replace(/\s+/g,' '),parse=d=>{const m=norm(d).match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:m[1],u:m[2].trim()}:null};
@@ -1447,7 +1447,12 @@ $('kp').addEventListener('click',ev=>{if(ev.detail===0)kpKey(ev.target.closest('
 function remMissing(){
   const d=$('date').value,today=iso(new Date());if(d>today)return[];
   const out=[],list=db.days[d]||[],fe=db.feel[d]||{};
+  const h=new Date().getHours(),late=x=>d<today||h>=x;
   {if(!db.weights[d])out.push({k:'weight',t:'Weight'})}
+  if(!list.length&&late(12))out.push({k:'food',t:'Log food'});
+  {const st=db.mt[d]||{},fn=(db.mf||{})[d]||{},used=[...new Set(list.map(e=>e.m??0))].filter(m=>!/snack/i.test(MEALS[m])).sort((a,b)=>a-b);
+   const nt=used.filter(m=>!st[m]||(!fn[m]&&late(23)));if(nt.length)out.push({k:'mtime',t:'Meal times ('+nt.map(m=>MEALS[m]).join(', ')+')',m:nt[0]})}
+  if(medFor(d).list.length&&!medLogged(d)&&late(20))out.push({k:'med',t:'Medications'});
   const ms=[...new Set(list.map(e=>e.m??0))].sort((a,b)=>a-b).filter(m=>!fe[m]&&!/snack/i.test(MEALS[m]));
   if(ms.length)out.push({k:'feel',t:'How you felt ('+ms.map(m=>MEALS[m]).join(', ')+')',m:ms[0]});
   const bm=db.bm[d]||{};
@@ -1466,10 +1471,14 @@ function goTo(el){
   scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-off),behavior:'smooth'});
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),2200);
 }
+$('medOk').onclick=()=>{const d=$('date').value;db.medOk=db.medOk||{};if(medLogged(d)&&db.medOk[d])delete db.medOk[d];else db.medOk[d]=1;save();renderMeds();try{renderRem()}catch(e){}};
 $('remBar').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const r=b.dataset.r;
   if(r==='x'){try{localStorage.setItem('dailylog.rem',$('date').value)}catch(e){}renderRem();return}
   if(r==='feel'){const m=+b.dataset.m;openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .fl td`)||document.querySelector(`tbody[data-m="${m}"] .fl`)),60);return}
+  if(r==='food'){setTab('log');setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
+  if(r==='mtime'){const m=+b.dataset.m;setTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .mtr td`)),60);return}
+  if(r==='med'){setTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
   if(r==='weight'){setTab('diary');setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
   setTab('diary');setTimeout(()=>goTo($('bmCard')),60);
 });
@@ -1489,7 +1498,9 @@ const medReg=x=>x.q===undefined?1:x.q;
 function medTakenQ(d,x){const t=(db.medTaken[d]||{})[medKey(x)];return t===undefined?medReg(x):t}
 const medTot=x=>{const q=medReg(x),m=String(x.d||'').match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return q>1&&m?`${+(parseFloat(m[1])*q).toFixed(2)}${m[2]?' '+m[2]:''} per day`:''};
 const MED_UNITS=['mg','mcg','g','ml','IU','tablet','units'];
+const medLogged=d=>!!((db.medOk||{})[d]||db.medTaken[d]);
 function renderMeds(){
+  {const d0=$('date').value,b=$('medOk');if(b){const ok=medLogged(d0);b.textContent=ok?'\u2713 Logged for this day':'\u2713 All taken as listed';b.classList.toggle('primary',!ok);b.hidden=!medFor(d0).list.length}}
   const d=$('date').value,m=medFor(d),names=[...new Set(Object.values(db.med).flat().map(x=>x.n))],tk=db.medTaken[d]||{};
   $('medlist').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
   $('medList').innerHTML=m.list.map((x,i)=>{
@@ -1661,8 +1672,10 @@ $('wIn').onchange=()=>{const v=parseFloat($('wIn').value),d=$('date').value;if(v
 $('gEdit').onclick=()=>{const o=$('gForm').hidden;$('gForm').hidden=!o;$('gEdit').textContent=o?'Done':'Goals';$('gEdit').setAttribute('aria-expanded',o)};
 $('range').onchange=charts;
 function daySlide(dir){try{if(reduceMotion())return;const m=document.querySelector('main');m.getAnimations().forEach(a=>a.cancel());if(window.__quickSlide){m.animate([{opacity:.35,transform:'translate3d('+(dir*14)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:140,easing:'cubic-bezier(.2,.8,.2,1)'});return}m.animate([{opacity:0,transform:'translate3d('+(dir*30)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.16,1,.3,1)'})}catch(e){}}
-$('prevD').onclick=()=>{$('date').value=prev($('date').value);render();daySlide(-1)};
-$('nextD').onclick=()=>{const t=new Date($('date').value+'T00:00:00');t.setDate(t.getDate()+1);$('date').value=iso(t);render();daySlide(1)};
+/* finish an open text box (and close the keypad) before the day changes, so it saves to the right day */
+function leaveInput(){const el=document.activeElement;if(el&&el.matches&&el.matches('input,textarea,select')){try{kpCommit(el)}catch(e){}el.blur()}try{kpHide()}catch(e){}}
+$('prevD').onclick=()=>{leaveInput();$('date').value=prev($('date').value);render();daySlide(-1)};
+$('nextD').onclick=()=>{leaveInput();const t=new Date($('date').value+'T00:00:00');t.setDate(t.getDate()+1);$('date').value=iso(t);render();daySlide(1)};
 $('gK').onchange=()=>{goals();const o=db.goals.k,n=num($('gK').value),r=o?n/o:1;db.goals.k=n;db.mg.p=Math.round(db.mg.p*r);db.mg.f=Math.round(db.mg.f*r);save();render()};
 $('gP').onchange=()=>{goals();db.mg.p=num($('gP').value);save();render()};
 $('gF').onchange=()=>{goals();db.mg.f=num($('gF').value);save();render()};
@@ -1705,11 +1718,11 @@ $('bkImport').onclick=()=>{
     Object.assign(db.m4,d.m4||{},db.m4);Object.keys(d.steps||{}).forEach(k=>{if(db.steps[k]==null)db.steps[k]=d.steps[k]});Object.keys(d.medTaken||{}).forEach(k=>{if(!db.medTaken[k])db.medTaken[k]=d.medTaken[k]});
     Object.keys(d.water||{}).forEach(k=>{if(!(db.water[k]||[]).length)db.water[k]=d.water[k]});
     (d.recipes||[]).forEach(r=>{if(!db.recipes.some(x=>x.n.toLowerCase()===r.n.toLowerCase()))db.recipes.push(r)});
-    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
+    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
     (d.foods||[]).forEach(f=>{if(!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
     (d.meals||[]).forEach(m=>{if(!db.meals.some(x=>x.n.toLowerCase()===m.n.toLowerCase()))db.meals.push(m)});
   }
-  db.mt=db.mt||{};db.mf=db.mf||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
+  db.mt=db.mt||{};db.mf=db.mf||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
 };
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -1771,8 +1784,8 @@ $('dateBtn').onclick=openCal;$('calX').onclick=closeCal;
 $('cal').addEventListener('click',e=>{if(e.target===$('cal'))closeCal()});
 $('calP').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);calDraw()};
 $('calN').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);calDraw()};
-$('calToday').onclick=()=>{$('date').value=iso(new Date());render();closeCal()};
-$('calG').addEventListener('click',e=>{const b=e.target.closest('.cald[data-d]');if(!b)return;const old=$('date').value;$('date').value=b.dataset.d;render();daySlide(b.dataset.d<old?-1:1);closeCal()});
+$('calToday').onclick=()=>{leaveInput();$('date').value=iso(new Date());render();closeCal()};
+$('calG').addEventListener('click',e=>{const b=e.target.closest('.cald[data-d]');if(!b)return;leaveInput();const old=$('date').value;$('date').value=b.dataset.d;render();daySlide(b.dataset.d<old?-1:1);closeCal()});
 /* Automatic Google Health sync and cloud backup (runs while the app is open) */
 const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)};
 const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
