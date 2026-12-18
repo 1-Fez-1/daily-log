@@ -400,7 +400,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 99 · reminders fill the line</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 100 · no reminders for older days on changed features</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -937,7 +937,7 @@ function tabPill(animate){const nav=document.querySelector('.tabs');if(!nav)retu
   const b=nav.querySelector('button[aria-selected=true]');if(!b){p.style.opacity=0;return}p.style.opacity=1;if(!animate)p.style.transition='none';
   p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';if(!animate){p.offsetWidth;p.style.transition=''}}
 addEventListener('resize',()=>tabPill(false));
-function setTab(t){const o=TAB_ORDER(),dir=curTab&&o.indexOf(t)>=0&&o.indexOf(curTab)>=0?Math.sign(o.indexOf(t)-o.indexOf(curTab)):0,first=curTab===null;curTab=t;setTimeout(()=>kBarQ(),40);document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('graphsBtn').setAttribute('aria-pressed',t==='graphs');window.scrollTo(0,0);tabPill(!first);
+function setTab(t){setTimeout(()=>{try{remFit()}catch(e){}},30);const o=TAB_ORDER(),dir=curTab&&o.indexOf(t)>=0&&o.indexOf(curTab)>=0?Math.sign(o.indexOf(t)-o.indexOf(curTab)):0,first=curTab===null;curTab=t;setTimeout(()=>kBarQ(),40);document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('graphsBtn').setAttribute('aria-pressed',t==='graphs');window.scrollTo(0,0);tabPill(!first);
   if(!first&&!reduceMotion())document.querySelectorAll('[data-tab]:not([hidden])').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translate3d('+(dir*20)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})})}
 function reduceMotion(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
@@ -1465,7 +1465,9 @@ $('kp').addEventListener('click',ev=>{if(ev.detail===0)kpKey(ev.target.closest('
 const mealsTxt=ms=>{const n=ms.map(m=>MEALS[m]);return n.every(x=>/^Meal \d+$/.test(x))?'M'+n.map(x=>x.slice(5)).join(', '):n.join(', ')};
 /* a reminder only applies from the first day you ever logged that thing, so older days are not nagged about newer features */
 const firstDay=o=>{let f='';for(const k in (o||{})){const v=o[k];if(v==null||v===''||(typeof v==='object'&&!Object.keys(v).length))continue;if(!f||k<f)f=k}return f};
-function remSince(){const t=iso(new Date());return{w:firstDay(db.weights)||t,food:firstDay(db.days)||t,st:firstDay(db.mt)||t,fn:firstDay(db.mf)||'2026-12-16',fe:firstDay(db.feel)||t,bm:firstDay(db.bm)||t,med:firstDay(db.medOk)||'2026-12-18'}}
+const maxD=(a,b)=>a>b?a:b;
+/* finish times arrived 16 Dec; the symptom score and medication ticks changed 18 Dec: no reminders for those before then */
+function remSince(){const t=iso(new Date());return{w:firstDay(db.weights)||t,food:firstDay(db.days)||t,st:firstDay(db.mt)||t,fn:maxD(firstDay(db.mf)||t,'2026-12-16'),fe:maxD(firstDay(db.feel)||t,'2026-12-18'),bm:firstDay(db.bm)||t,med:maxD(firstDay(db.medOk)||t,'2026-12-18')}}
 function remMissing(){
   const d=$('date').value,today=iso(new Date());if(d>today)return[];
   const out=[],list=db.days[d]||[],fe=db.feel[d]||{},S=remSince(),on=k=>S[k]&&d>=S[k];
@@ -1484,7 +1486,7 @@ function remMissing(){
   return out;
 }
 let remOpen=false;
-addEventListener('resize',()=>{try{remFit()}catch(e){}});
+addEventListener('resize',()=>{try{remFit()}catch(e){}});try{document.fonts&&document.fonts.ready.then(()=>{try{remFit()}catch(e){}})}catch(e){}
 function renderRem(){
   const el=$('remBar');if(!el)return;
   const d=$('date').value;let dis='';try{dis=localStorage.getItem('dailylog.rem')||''}catch(e){}
@@ -1492,19 +1494,21 @@ function renderRem(){
   el.hidden=!miss.length;if(!miss.length)return;
   el.classList.toggle('open',remOpen);
   el.innerHTML='<div class="rch">'+miss.map(x=>`<button data-r="${x.k}"${x.m!==undefined?` data-m="${x.m}"`:''}>${esc(x.t)}</button>`).join('')+'</div><button class="rmore" data-r="more" hidden></button><button class="rx" data-r="x" aria-label="Dismiss reminders for this day">×</button>';
-  remFit();
+  remFit();requestAnimationFrame(()=>{try{remFit()}catch(e){}});
 }
 /* show as many reminders as fit on one line; the rest go behind +N */
 function remFit(){
   const el=$('remBar');if(!el||el.hidden)return;const row=el.querySelector('.rch'),mb=el.querySelector('.rmore'),bs=[...row.children];
   bs.forEach(b=>b.hidden=false);mb.hidden=true;el.classList.remove('open');
-  if(!row.clientWidth)return;
-  const fits=()=>row.scrollWidth<=row.clientWidth+1;
-  if(fits()){remOpen=false;return}
-  mb.hidden=false;let n=bs.length;
-  while(n>1&&!fits()){n--;bs[n].hidden=true;mb.textContent='+'+(bs.length-n)}
-  const more=bs.length-n;mb.textContent='+'+more;
-  if(remOpen){bs.forEach(b=>b.hidden=false);el.classList.add('open');mb.textContent='Less'}
+  const W=row.getBoundingClientRect().width;if(!W)return;
+  const gap=parseFloat(getComputedStyle(row).columnGap)||5,ws=bs.map(b=>b.getBoundingClientRect().width);
+  const total=ws.reduce((a,w)=>a+w,0)+gap*(ws.length-1);
+  if(total<=W+1){remOpen=false;mb.setAttribute('aria-expanded','false');return}
+  mb.hidden=false;mb.textContent='+'+bs.length;
+  const avail=row.getBoundingClientRect().width;let used=0,n=0;
+  for(const w of ws){const add=(n?gap:0)+w;if(used+add>avail+1)break;used+=add;n++}
+  n=Math.max(1,n);const more=bs.length-n;
+  if(remOpen){el.classList.add('open');mb.textContent='Less'}else{bs.forEach((b,i)=>b.hidden=i>=n);mb.textContent='+'+more}
   mb.setAttribute('aria-expanded',remOpen);mb.setAttribute('aria-label',remOpen?'Show fewer reminders':'Show '+more+' more reminders');
 }
 function goTo(el){
