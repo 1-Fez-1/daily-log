@@ -401,7 +401,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 101 · sleep and steps from Google Health</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 102 · sleep and steps: check again button</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -425,6 +425,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <div class="slh"><h2>Sleep &amp; steps</h2><span class="muted" style="font-size:12px">from Google Health</span></div>
       <div class="ghrow"><div class="ghv"><span class="ghl">Sleep</span><span id="ghSl" class="ghn">&mdash;</span><span id="ghSl2" class="ghs"></span></div><div class="ghv"><span class="ghl">Steps</span><span id="ghSt" class="ghn">&mdash;</span></div></div>
       <p class="muted" id="ghPullMsg" role="status" style="margin:8px 0 0;font-size:13px" hidden></p>
+      <button type="button" id="gsRef" class="rmore" style="margin-top:8px">Check again</button>
     </section>
     <section class="card sl" id="bmCard" aria-label="Bowel movement">
       <div class="slh"><h2>BM</h2></div>
@@ -1949,7 +1950,7 @@ function renderGhCard(){
 }
 async function ghPull(from,to,force){
   const c=ghPullCfg();if(!c||ghPullBusy)return;
-  if(!from){if(!force&&Date.now()-ghPullAt<5*60000)return;const t=new Date(),f=new Date(t);f.setDate(t.getDate()-13);from=ymd(f);to=ymd(t);ghPullAt=Date.now()}
+  if(!from){if(!force&&!ghPullErr()&&Date.now()-ghPullAt<5*60000)return;const t=new Date(),f=new Date(t);f.setDate(t.getDate()-13);from=ymd(f);to=ymd(t);ghPullAt=Date.now()}
   ghPullBusy=true;let err='',changed=false;
   try{
     const r=await fetch(c.url+'/activity',{method:'POST',headers:{'X-Key':c.key,'Content-Type':'application/json'},body:JSON.stringify({from,to,off:-new Date().getTimezoneOffset()})});
@@ -1971,6 +1972,7 @@ async function ghPull(from,to,force){
   ghPullBusy=false;if(changed)save();try{renderGhCard()}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPull()});
+$('gsRef').onclick=()=>{const m=$('ghPullMsg');m.textContent='Checking Google Health\u2026';m.hidden=false;ghPull(null,null,true)};
 setTimeout(()=>{if(aCfg()){autoSync();autoBackup()}ghPull()},4000);
 lastBk();
 render();
