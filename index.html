@@ -336,6 +336,7 @@ body.kp-open #fp{padding-bottom:var(--kp-h,0px)}
 #toast.wide{white-space:normal;flex-wrap:wrap;width:calc(100% - 32px);max-width:420px;border-radius:16px;justify-content:center;text-align:center}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;margin-left:12px;padding:4px 2px;min-height:0;font-size:14px}
 body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink) 16%,var(--surface,#fff))!important;box-shadow:0 0 0 2px var(--ink) inset;border-radius:8px}
+.ghrow{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}.ghv{display:flex;flex-direction:column;gap:2px;min-width:0}.ghl{font-size:12px;color:var(--muted)}.ghn{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.ghs{font-size:13px;color:var(--muted)}
 .stepRow{display:flex;align-items:center;gap:10px}.stepRow input{width:140px;font-size:20px;font-weight:600}
 #kBar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top,0px)) 16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 #kBar .kt{display:flex;align-items:baseline;gap:6px;font-size:14px;padding-bottom:6px}#kBar .kt b{font-size:18px}#kBar .kl{margin-left:auto;color:var(--muted);font-weight:600}
@@ -400,7 +401,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 100 · no reminders for older days on changed features</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 101 · sleep and steps from Google Health</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -419,6 +420,11 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
     <section class="card sl" id="wtCard" aria-label="Weight">
       <div class="slh"><h2>Weight</h2></div>
       <div class="stepRow"><input id="wIn" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0.0" aria-label="Body weight in kg"><span class="muted">kg</span></div>
+    </section>
+    <section class="card sl" id="gsCard" aria-label="Sleep and steps from Google Health" hidden>
+      <div class="slh"><h2>Sleep &amp; steps</h2><span class="muted" style="font-size:12px">from Google Health</span></div>
+      <div class="ghrow"><div class="ghv"><span class="ghl">Sleep</span><span id="ghSl" class="ghn">&mdash;</span><span id="ghSl2" class="ghs"></span></div><div class="ghv"><span class="ghl">Steps</span><span id="ghSt" class="ghn">&mdash;</span></div></div>
+      <p class="muted" id="ghPullMsg" role="status" style="margin:8px 0 0;font-size:13px" hidden></p>
     </section>
     <section class="card sl" id="bmCard" aria-label="Bowel movement">
       <div class="slh"><h2>BM</h2></div>
@@ -610,7 +616,7 @@ function migrateMeals(){medClean();if(feelShift(db)){window.__medDirty=true;wind
   db.meals=[];
 }
 migrateMeals();
-Object.values(db.sleep||{}).forEach(s=>{s.bed=r5(s.bed);s.wake=r5(s.wake)});
+Object.values(db.sleep||{}).forEach(s=>{if(s.src==='g')return;s.bed=r5(s.bed);s.wake=r5(s.wake)});
 db.foods.forEach(f=>{if(!f.ra){const r=fref(f);f.ra=r.a;f.ru=r.u;delete f.b}});
 let view='cal';
 const $=id=>document.getElementById(id);
@@ -1329,7 +1335,7 @@ $('todayD').onclick=()=>{$('date').value=iso(new Date());render()};
 function renderSleep(){
   const d=$('date').value;
   if(document.activeElement!==$('noteTx'))$('noteTx').value=db.notes[d]||'';
-  renderRem();renderMeds();const bm=db.bm[d]||{};$('bmY').checked=!!bm.y;$('bmN').checked=!!bm.n;if(document.activeElement!==$('bmTx'))$('bmTx').value=bm.t||'';
+  renderRem();renderMeds();try{renderGhCard()}catch(e){}const bm=db.bm[d]||{};$('bmY').checked=!!bm.y;$('bmN').checked=!!bm.n;if(document.activeElement!==$('bmTx'))$('bmTx').value=bm.t||'';
 }
 function setBM(ev){if(ev&&ev.target===$('bmY')&&$('bmY').checked)$('bmN').checked=false;if(ev&&ev.target===$('bmN')&&$('bmN').checked)$('bmY').checked=false;const d=$('date').value,y=$('bmY').checked,n=$('bmN').checked,t=$('bmTx').value.trim();if(!y&&!n&&!t)delete db.bm[d];else{db.bm[d]={t};if(y)db.bm[d].y=true;if(n)db.bm[d].n=true}save();renderWeek();renderRem()}
 $('bmY').addEventListener('change',setBM);$('bmN').addEventListener('change',setBM);$('bmTx').addEventListener('input',()=>{clearTimeout(bmT);bmT=setTimeout(()=>setBM(),300)});
@@ -1698,9 +1704,9 @@ function buildExport(n){
       const mic=NUTS.map(([k,nm,u])=>{let v=0;list.forEach(e=>{v+=(e.u&&e.u[k])||0});return v>0?nm+' '+(v>=10?Math.round(v):Math.round(v*10)/10)+u:''}).filter(Boolean);
       L.push('  Totals: '+Math.round(tot.k)+' kcal, P '+Math.round(tot.p)+' g, C '+Math.round(tot.c)+' g, F '+Math.round(tot.f)+' g'+(mic.length?'; '+mic.join(', '):''));
     }
-    const sl=db.sleep[d],sm=sl?sleepMin(sl):null;
+    const sl=db.sleep[d],sm=sl?(sl.min!=null?sl.min:sleepMin(sl)):null;
     const bits=[];
-    if(sl&&(sl.bed||sl.wake))bits.push('Sleep '+(sl.bed||'?')+' to '+(sl.wake||'?')+(sm!=null?' ('+fmtDur(sm)+')':''));
+    if(sl&&(sl.bed||sl.wake))bits.push('Sleep '+(sl.bed||'?')+' to '+(sl.wake||'?')+(sm!=null?' ('+fmtDur(sm)+(sl.min!=null?' asleep':'')+')':''));
     if(db.weights[d])bits.push('Weight '+db.weights[d]+' kg');
     if(db.steps[d])bits.push('Steps '+db.steps[d]);
     const w=waterTotal(d);if(w)bits.push('Water '+Math.round(w)+' ml');
@@ -1926,7 +1932,46 @@ $('ghClean').onclick=async()=>{
   }catch(e){ghMsg('Could not reach the server.');ghLock=false;return}
   ghLock=false;await ghSync(ghDays(14));
 };
-setTimeout(()=>{if(aCfg()){autoSync();autoBackup()}},4000);
+/* Sleep and steps read back from Google Health */
+var ghPullBusy=false,ghPullAt=0,ghPullTried={};
+function ghPullCfg(){const c=ghGet();return c.url&&c.key?c:null}
+function ghPullErr(){try{return localStorage.getItem('dailylog.ghPullErr')||''}catch(e){return''}}
+function renderGhCard(){
+  const c=ghPullCfg(),d=$('date').value,s=db.sleep[d],st=db.steps[d],card=$('gsCard');
+  card.hidden=!c&&!(s&&s.src==='g')&&!st;if(card.hidden)return;
+  if(s&&s.bed&&s.wake){const m=s.min!=null?s.min:sleepMin(s);$('ghSl').textContent=s.bed+' \u2192 '+s.wake;$('ghSl2').textContent=m!=null?fmtDur(m)+(s.min!=null?' asleep':''):''}
+  else{$('ghSl').textContent='\u2014';$('ghSl2').textContent=''}
+  $('ghSt').textContent=st?Number(st).toLocaleString():'\u2014';
+  const e=ghPullErr(),m=$('ghPullMsg');let t='';
+  if(e)t=e;else if(c&&!s&&!st)t=d===iso(new Date())?'Nothing from Google Health for today yet.':'Nothing from Google Health for this day.';
+  m.textContent=t;m.hidden=!t;
+  if(c&&!s&&!st&&!ghPullTried[d]&&d<iso(new Date(Date.now()-13*864e5))){ghPullTried[d]=1;const a=new Date(d+'T12:00:00'),b=new Date(a);a.setDate(a.getDate()-3);b.setDate(b.getDate()+3);ghPull(iso(a),iso(b),true)}
+}
+async function ghPull(from,to,force){
+  const c=ghPullCfg();if(!c||ghPullBusy)return;
+  if(!from){if(!force&&Date.now()-ghPullAt<5*60000)return;const t=new Date(),f=new Date(t);f.setDate(t.getDate()-13);from=ymd(f);to=ymd(t);ghPullAt=Date.now()}
+  ghPullBusy=true;let err='',changed=false;
+  try{
+    const r=await fetch(c.url+'/activity',{method:'POST',headers:{'X-Key':c.key,'Content-Type':'application/json'},body:JSON.stringify({from,to,off:-new Date().getTimezoneOffset()})});
+    const j=await r.json().catch(()=>null);
+    if(!j)err='Update the sync server: paste the new worker.js into Cloudflare to read sleep and steps.';
+    else if(r.status===401)err='Wrong private key.';
+    else if(!r.ok)err=/Connect/.test(j.error||'')?'Google sign-in expired. Tap Connect in Settings.':'Could not read Google Health: '+String(j.error||r.status).slice(0,100);
+    else{
+      Object.entries(j.days||{}).forEach(([d,v])=>{
+        if(v.steps>0&&db.steps[d]!==v.steps){db.steps[d]=v.steps;changed=true}
+        const cur=db.sleep[d];
+        if(v.sleep&&(!cur||cur.src==='g'||(!cur.bed&&!cur.wake))){const n={bed:v.sleep.bed,wake:v.sleep.wake,min:v.sleep.min,src:'g'};if(JSON.stringify(cur)!==JSON.stringify(n)){db.sleep[d]=n;changed=true}}
+      });
+      const es=Object.values(j.errors||{}).join(' ');
+      if(es)err=/403|PERMISSION|scope|insufficient/i.test(es)?'Tap Connect in Settings once to let the app read sleep and steps.':'Google Health: '+es.slice(0,100);
+    }
+  }catch(e){err='Sleep and steps waiting: could not reach the server.'}
+  try{if(err)localStorage.setItem('dailylog.ghPullErr',err);else localStorage.removeItem('dailylog.ghPullErr')}catch(e){}
+  ghPullBusy=false;if(changed)save();try{renderGhCard()}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPull()});
+setTimeout(()=>{if(aCfg()){autoSync();autoBackup()}ghPull()},4000);
 lastBk();
 render();
 if(window.__medMsg){toast(window.__medMsg);window.__medMsg=''}

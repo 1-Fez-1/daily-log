@@ -1,7 +1,8 @@
 // Daily Log -> Google Health sync. Paste into the Worker editor and Deploy.
 // Needs: KV binding STORE; secrets/variables CLIENT_ID, CLIENT_SECRET, APP_KEY.
-const SCOPE=['nutrition.writeonly','nutrition.readonly','health_metrics_and_measurements.writeonly','health_metrics_and_measurements.readonly'].map(x=>'https://www.googleapis.com/auth/googlehealth.'+x).join(' ');
+const SCOPE=['nutrition.writeonly','nutrition.readonly','health_metrics_and_measurements.writeonly','health_metrics_and_measurements.readonly','activity_and_fitness.readonly','sleep.readonly'].map(x=>'https://www.googleapis.com/auth/googlehealth.'+x).join(' ');
 const WAPI='https://health.googleapis.com/v4/users/me/dataTypes/weight/dataPoints';
+const HAPI='https://health.googleapis.com/v4/users/me/dataTypes/';
 const NAPI='https://health.googleapis.com/v4/users/me/dataTypes/nutrition-log/dataPoints',API=NAPI;
 const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'X-Key, Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{...cors,'Content-Type':'application/json'}});
@@ -79,6 +80,39 @@ export default{async fetch(req,env){
     const old=u.searchParams.get('prev')==='1',data=await env.STORE.get(old?'backup:prev':'backup');
     if(!data)return json({error:'No backup saved yet'},404);
     return json({at:(JSON.parse((await env.STORE.get(old?'backupMeta:prev':'backupMeta'))||'{}')).at||0,data});
+  }
+  if(u.pathname==='/activity'&&req.method==='POST'){
+    // Read daily steps and the night's sleep (by wake-up date) from Google Health.
+    try{
+      const {from,to,off}=await req.json(),D=/^\d{4}-\d\d-\d\d$/;
+      if(!D.test(from)||!D.test(to)||from>to)return json({error:'Bad dates'},400);
+      const tok=await accessToken(env),days={},errors={},day=d=>days[d]=days[d]||{};
+      const dp=s=>{const[y,m,d]=s.split('-').map(Number);return{year:y,month:m,day:d}};
+      const next=s=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10)};
+      const z={hours:0,minutes:0,seconds:0,nanos:0},gErr=(r,j)=>r.status+' '+String((j.error&&(j.error.message||j.error.status))||'').slice(0,200);
+      try{
+        const r=await fetch(HAPI+'steps/dataPoints:dailyRollUp',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({range:{start:{date:dp(from),time:z},end:{date:dp(next(to)),time:z}},windowSizeDays:1})});
+        const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(gErr(r,j));
+        (j.rollupDataPoints||[]).forEach(p=>{const c=p.civilStartTime&&p.civilStartTime.date,n=p.steps&&+p.steps.countSum;if(!c||!(n>0))return;day(c.year+'-'+String(c.month).padStart(2,'0')+'-'+String(c.day).padStart(2,'0')).steps=Math.round(n)});
+      }catch(e){errors.steps=String(e.message||e)}
+      try{
+        const f='sleep.interval.civil_end_time >= "'+from+'" AND sleep.interval.civil_end_time < "'+next(to)+'"',all=[];let pt='';
+        for(let i=0;i<10;i++){
+          const r=await fetch(HAPI+'sleep/dataPoints:reconcile?pageSize=25&filter='+encodeURIComponent(f)+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{Authorization:'Bearer '+tok}});
+          const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(gErr(r,j));
+          (j.dataPoints||[]).forEach(x=>all.push(x));pt=j.nextPageToken||'';if(!pt)break;
+        }
+        const loc=(t,o)=>new Date(Date.parse(t)+(o!=null&&o!==''?parseInt(o)||0:(+off||0)*60)*1000).toISOString();
+        all.forEach(x=>{
+          const s=x.sleep||{},iv=s.interval||{};if(!iv.startTime||!iv.endTime)return;
+          const a=loc(iv.startTime,iv.startUtcOffset),b=loc(iv.endTime,iv.endUtcOffset),d=b.slice(0,10);
+          const min=Math.round(+(s.summary&&s.summary.minutesAsleep)||(Date.parse(iv.endTime)-Date.parse(iv.startTime))/60000),main=!!(s.metadata&&s.metadata.mainSleep);
+          const cur=day(d).sleep,rec={bed:a.slice(11,16),wake:b.slice(11,16),min,main};
+          if(!cur||(main&&!cur.main)||(main===cur.main&&min>cur.min))day(d).sleep=rec;
+        });
+      }catch(e){errors.sleep=String(e.message||e)}
+      return json({days,errors});
+    }catch(err){return json({error:String(err.message||err)},500)}
   }
   if(u.pathname==='/inspect'&&req.method==='POST'){
     try{
