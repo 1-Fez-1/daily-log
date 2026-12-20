@@ -53,6 +53,7 @@ button.primary{background:var(--p);border-color:var(--p);color:#fff;font-weight:
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--p)}
 .wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+.awt th,.awt td{padding:7px 4px!important;width:auto!important;font-size:14px}.awt th{font-size:12px}.awt td:first-child,.awt th:first-child{padding-left:0!important}.awt tr>*:first-child{width:38%!important}
 th,td{border-top:1px solid var(--line);padding:0;text-align:right;font-weight:400}
 th:first-child,td:first-child{text-align:left}
 thead th{border-top:0;padding:6px 4px;font-size:12px;color:var(--muted);font-weight:600}
@@ -401,7 +402,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       </details>
     </details>
     <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 103 · calories per waking minute graph</span></p>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 104 · calories per waking minute as a table</span></p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -753,10 +754,10 @@ function charts(){
      $('chDur').innerHTML=(by.length?`<p class="muted" style="margin:0 0 4px">Average: ${by.join(' \u00b7 ')}</p>`:'')+frame(lab(ds[0]),lab(end),hi.toFixed(1),0,series(SM.map((x,i)=>x.dn?[i,x.da]:null).filter(Boolean),'var(--ink)',B,0,hi,names,'h per meal'+per),'Hours per meal');
      if(!SM.some(x=>x.sn))$('chSpd').innerHTML=NONE('Meals with times and food logged show here.');
      else{const sh=Math.max(...SM.map(x=>x.sa))*1.15||1;$('chSpd').innerHTML=`<p class="muted" style="margin:0 0 4px">Calories eaten per hour of eating. Higher means food is going in easier.</p>`+frame(lab(ds[0]),lab(end),Math.round(sh),0,series(SM.map((x,i)=>x.sn?[i,x.sa]:null).filter(Boolean),'var(--cal)',B,0,sh,names,'kcal/h'+per),'Calories per hour')}}}
-  {const AW=bk.map(days=>{const v=days.map(d=>{const l=db.days[d]||[],a=awakeMin(d);return l.length&&a?sum(l).k/a:null}).filter(v=>v!=null);return{n:v.length,a:v.length?v.reduce((x,y)=>x+y,0)/v.length:0}}),an=AW.reduce((x,y)=>x+y.n,0);
-   if(!an)$('chAwk').innerHTML=NONE('Needs sleep times from Google Health (or typed in) on days with food logged.');
-   else{const av=AW.reduce((x,y)=>x+y.a*y.n,0)/an,hi=Math.max(...AW.map(x=>x.a))*1.15||1;
-     $('chAwk').innerHTML=`<p class="muted" style="margin:0 0 4px">Calories eaten \u00f7 minutes awake (wake-up to next bedtime). Average ${av.toFixed(2)} kcal/min \u00b7 ${Math.round(av*60)} kcal per waking hour.</p>`+frame(lab(ds[0]),lab(end),hi.toFixed(2),0,series(AW.map((x,i)=>x.n?[i,x.a]:null).filter(Boolean),'var(--cal)',B,0,hi,names,'kcal/min'+per,2),'Calories per waking minute')}}
+  {const rows=ds.slice().reverse().map(d=>{const l=db.days[d]||[],a=awakeMin(d);if(!l.length||!a)return null;const k=sum(l).k;return{d,a,k,r:k/a}}).filter(Boolean);
+   if(!rows.length)$('chAwk').innerHTML=NONE('Needs sleep times from Google Health (or typed in) on days with food logged.');
+   else{const av=rows.reduce((x,y)=>x+y.r,0)/rows.length,dw=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],td=iso(new Date());
+     $('chAwk').innerHTML=`<p class="muted" style="margin:0 0 6px">Calories eaten \u00f7 minutes awake (wake-up to next bedtime). Average ${av.toFixed(2)} kcal/min.</p><table class="awt"><thead><tr><th>Day</th><th>Awake</th><th>kcal</th><th>kcal/min</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dw[new Date(x.d+'T12:00:00').getDay()]} ${+x.d.slice(8)}/${+x.d.slice(5,7)}${x.d===td?' <span class="muted">(so far)</span>':''}</td><td>${fmtDur(x.a)}</td><td>${Math.round(x.k)}</td><td><b>${x.r.toFixed(2)}</b></td></tr>`).join('')}</tbody></table>`}}
   if(!A.some(x=>x.fn))$('chFeel').innerHTML=NONE('Give a symptom score after a meal to see this graph.');
   else $('chFeel').innerHTML=frame(lab(ds[0]),lab(end),10,0,series(A.map((x,i)=>x.fn?[i,x.fa]:null).filter(Boolean),'var(--ink)',B,0,10,names,'/10'+per),'Symptom score after meals');
   const wp=A.map((x,i)=>x.w!=null?[i,x.w]:null).filter(Boolean);
