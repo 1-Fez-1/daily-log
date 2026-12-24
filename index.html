@@ -189,6 +189,7 @@ details.card summary{font-weight:600;font-size:14px}
 .mv{font-size:12px}
 .tabs{display:flex;gap:2px;margin:2px 0 14px;background:var(--soft);border-radius:12px;padding:3px;border:0}
 .tabs button{flex:1;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;min-height:38px;padding:6px 0;border-radius:9px}
+.seg{display:flex;gap:2px;background:var(--soft);border-radius:12px;padding:3px;margin:0 0 12px}.seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;min-height:40px;border-radius:9px;box-shadow:none}.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabs{position:relative}.tabs button{position:relative;z-index:1;transition:color .25s}
 .tabs button[aria-selected=true]{color:var(--ink)}
 .tabs .tabpill{position:absolute;top:3px;bottom:3px;left:0;width:0;background:var(--surface);border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .45s cubic-bezier(.16,1,.3,1),width .45s cubic-bezier(.16,1,.3,1);z-index:0;pointer-events:none}
@@ -384,7 +385,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
   </section>
 
   
-<nav class="tabs" role="tablist"><button role="tab" data-t="log">Log</button><button role="tab" data-t="nut">Vitamins</button><button role="tab" data-t="foods">Foods</button><button role="tab" data-t="rec">Recipes</button><button role="tab" data-t="set">Settings</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-t="log">Log</button><button role="tab" data-t="diary">Diary</button><button role="tab" data-t="nut">Vitamins</button><button role="tab" data-t="foods">Foods</button><button role="tab" data-t="set">Settings</button></nav>
 
   <div data-tab="log">
     <div id="bkNudge" class="nudge" hidden><span id="bkNudgeT"></span><div><button id="bkNudgeGo" class="primary">Back up now</button><button id="bkNudgeLater">Later</button></div></div>
@@ -399,6 +400,15 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <div id="wGoalRow" hidden class="row"><div><label for="wGoalIn">Daily water goal (ml)</label><input id="wGoalIn" type="number" min="0" inputmode="numeric"></div></div>
       <div class="wbtns"><button class="wq" data-w="150">+150</button><button class="wq" data-w="250">+250</button><button class="wq" data-w="500">+500</button><span class="muted">ml</span></div>
       <div class="wbtns"><div class="amtc"><button type="button" class="st" data-d="-10" aria-label="Decrease">&minus;</button><input class="wi" id="wIn2" type="number" min="0" step="1" inputmode="numeric" placeholder="ml" aria-label="Custom water amount in ml"><button type="button" class="st" data-d="10" aria-label="Increase">+</button></div><button class="primary" id="wAdd">Add</button><button id="wUndo">Undo last</button></div>
+    </section>
+  </div>
+  <datalist id="foodlist"></datalist><datalist id="ingredlist"></datalist>
+
+
+  <div data-tab="diary" hidden>
+    <section class="card sl" aria-label="Notes">
+      <div class="slh"><h2>Notes</h2></div>
+      <textarea id="noteTx" rows="5" maxlength="2000" placeholder="Mood, energy, training, anything worth remembering" aria-label="Notes"></textarea>
     </section>
     <section class="card sl" id="bmCard" aria-label="Bowel movement">
       <div class="slh"><h2>BM</h2></div>
@@ -421,13 +431,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <p class="muted" id="ghPullMsg" role="status" style="margin:8px 0 0;font-size:13px" hidden></p>
       <button type="button" id="gsRef" class="rmore" style="margin-top:8px">Check again</button>
     </section>
-    <section class="card sl" aria-label="Notes">
-      <div class="slh"><h2>Notes</h2></div>
-      <textarea id="noteTx" rows="5" maxlength="2000" placeholder="Mood, energy, training, anything worth remembering" aria-label="Notes"></textarea>
-    </section>
   </div>
-  <datalist id="foodlist"></datalist><datalist id="ingredlist"></datalist>
-
 
   <div data-tab="set" hidden>
     <section class="card" id="docBox"><h2>Doctor summary</h2>
@@ -456,7 +460,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 106 · one Log page, new Settings page<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 107 · Diary tab back, Foods and Recipes together<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -483,6 +487,8 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
   </div>
 
   <div data-tab="foods">
+    <div class="seg" role="group" aria-label="Show"><button type="button" data-fv="foods" aria-pressed="true">Saved foods</button><button type="button" data-fv="rec" aria-pressed="false">Recipes</button></div>
+    <div id="fvFoods">
     <section class="card">
       <h2>Saved foods</h2>
       <div class="row" style="margin:0 0 10px"><button type="button" id="sfNew" class="primary">+ New food</button><button type="button" id="sfScan">&#128247; Scan or import</button></div>
@@ -506,8 +512,8 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <div id="sfList"></div>
       <div class="row" style="margin-top:10px"><button type="button" id="sfRecBtn">↩ Recover a deleted food</button></div><div id="sfRec"></div>
     </section>
-  </div>
-<div data-tab="rec">
+    </div>
+    <div id="fvRec" hidden>
     <section class="card">
       <h2>Recipe builder</h2>
       <input id="rcN" placeholder="Recipe name, e.g. Pasta bake" aria-label="Recipe name" style="width:100%">
@@ -523,6 +529,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <p class="muted" id="rcStat" role="status" style="margin:0 0 4px"></p>
       <div id="rcList"></div>
     </section>
+    </div>
   </div>
 </main>
 <div id="toast" hidden role="status"></div>
@@ -986,6 +993,8 @@ function setTab(t){setTimeout(()=>{try{remFit()}catch(e){}},30);const o=TAB_ORDE
   if(!first&&!reduceMotion())document.querySelectorAll('[data-tab]:not([hidden])').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translate3d('+(dir*20)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})})}
 function reduceMotion(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function foodView(v){$('fvFoods').hidden=v!=='foods';$('fvRec').hidden=v!=='rec';document.querySelectorAll('.seg [data-fv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fv===v))}
+document.querySelectorAll('.seg [data-fv]').forEach(b=>b.onclick=()=>foodView(b.dataset.fv));
 $('graphsBtn').onclick=()=>{const on=$('graphsBtn').getAttribute('aria-pressed')==='true';setTab(on?'log':'graphs');if(!on)try{charts()}catch(e){}};
 setTab('log');
 let scStream=null,scReader=null,scRun=false;
@@ -994,7 +1003,7 @@ function scStop(){scRun=false;if(scStream){scStream.getTracks().forEach(t=>t.sto
 function scClose(){scStop();$('scan').hidden=true}
 const loadJs=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
 function setForm(f,note){
-  scClose();setTab('foods');$('sfForm').hidden=false;
+  scClose();setTab('foods');foodView('foods');$('sfForm').hidden=false;
   $('sfN').value=f.n||'';$('sfk').value=f.k?Math.round(f.k):'';$('sfEU').value='kcal';$('sfEc').textContent='';$('sfp').value=f.p||'';$('sfc').value=f.c||'';$('sff').value=f.f||'';
   clearMicro();let has=false;NUTS.forEach(([k])=>{if(f.u&&f.u[k]){$('sfu_'+k).value=f.u[k];has=true}});
   document.querySelector('details.micro').open=has;$('sfSave').textContent='Save food';$('sfMsg').textContent=note;{const rf=fref(f);$('sfRU').value=rf.u;$('sfRA').value=rf.a;$('sfRA').hidden=!rf.u}$('sfN').focus();
@@ -1562,18 +1571,18 @@ function goTo(el){
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),2200);
 }
 $('medOk').onclick=()=>{const d=$('date').value;db.medOk=db.medOk||{};if(medLogged(d)&&db.medOk[d])delete db.medOk[d];else db.medOk[d]=1;save();renderMeds();try{renderRem()}catch(e){}};
-const toToday=()=>{if(curTab!=='log')setTab('log')};
+const toTab=t=>{if(curTab!==t)setTab(t)};
 $('remBar').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const r=b.dataset.r;
   if(r==='x'){try{localStorage.setItem('dailylog.rem',$('date').value)}catch(e){}renderRem();return}
   if(r==='more'){remOpen=!remOpen;renderRem();return}
   if(r==='feel'){const m=+b.dataset.m;openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .fl td`)||document.querySelector(`tbody[data-m="${m}"] .fl`)),60);return}
-  if(r==='food'){toToday();setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
-  if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;toToday();openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
-  if(r==='medy'){leaveInput();$('date').value=prev($('date').value);render();toToday();const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
-  if(r==='med'){toToday();const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
-  if(r==='weight'){toToday();setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
-  toToday();setTimeout(()=>goTo($('bmCard')),60);
+  if(r==='food'){toTab('log');setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
+  if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;toTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
+  if(r==='medy'){leaveInput();$('date').value=prev($('date').value);render();toTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
+  if(r==='med'){toTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
+  if(r==='weight'){toTab('diary');setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
+  toTab('diary');setTimeout(()=>goTo($('bmCard')),60);
 });
 
 /* medications: no entry for a day = same as the most recent earlier entry */
