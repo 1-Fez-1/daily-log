@@ -384,7 +384,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
   </section>
 
   
-<nav class="tabs" role="tablist"><button role="tab" data-t="log">Log</button><button role="tab" data-t="diary">Diary</button><button role="tab" data-t="nut">Vitamins</button><button role="tab" data-t="foods">Foods</button><button role="tab" data-t="rec">Recipes</button></nav>
+<nav class="tabs" role="tablist"><button role="tab" data-t="log">Log</button><button role="tab" data-t="nut">Vitamins</button><button role="tab" data-t="foods">Foods</button><button role="tab" data-t="rec">Recipes</button><button role="tab" data-t="set">Settings</button></nav>
 
   <div data-tab="log">
     <div id="bkNudge" class="nudge" hidden><span id="bkNudgeT"></span><div><button id="bkNudgeGo" class="primary">Back up now</button><button id="bkNudgeLater">Later</button></div></div>
@@ -392,12 +392,47 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
     <div class="wrap"><table id="sheet"></table></div>
     <div class="logfoot"><button id="copyAll">Copy yesterday's log</button></div>
     <section class="card wc" id="waterCard" aria-label="Water intake">
+      <h2>Water</h2>
       <div class="dk"><b id="wTot">0</b><span class="muted">/ <span id="wGoal">2000</span> ml</span><span class="pct" id="wPct">0%</span><button id="wEdit" class="sm">Goal</button></div>
       <div class="pb" role="progressbar" aria-label="Water" aria-valuemin="0" aria-valuemax="100"><i id="wBar" style="background:var(--w)"></i></div>
       <div class="muted" id="wBreak" style="margin-top:4px"></div>
       <div id="wGoalRow" hidden class="row"><div><label for="wGoalIn">Daily water goal (ml)</label><input id="wGoalIn" type="number" min="0" inputmode="numeric"></div></div>
       <div class="wbtns"><button class="wq" data-w="150">+150</button><button class="wq" data-w="250">+250</button><button class="wq" data-w="500">+500</button><span class="muted">ml</span></div>
       <div class="wbtns"><div class="amtc"><button type="button" class="st" data-d="-10" aria-label="Decrease">&minus;</button><input class="wi" id="wIn2" type="number" min="0" step="1" inputmode="numeric" placeholder="ml" aria-label="Custom water amount in ml"><button type="button" class="st" data-d="10" aria-label="Increase">+</button></div><button class="primary" id="wAdd">Add</button><button id="wUndo">Undo last</button></div>
+    </section>
+    <section class="card sl" id="bmCard" aria-label="Bowel movement">
+      <div class="slh"><h2>BM</h2></div>
+      <div class="bmrow"><label class="bmck"><input type="checkbox" id="bmY" aria-label="BM: yes"><span>Yes</span></label><label class="bmck"><input type="checkbox" id="bmN" aria-label="BM: no"><span>No</span></label><input id="bmTx" type="text" maxlength="120" placeholder="Short note (optional)" aria-label="BM note"></div>
+    </section>
+    <details class="card sl" id="medCard" aria-label="Medications">
+      <summary><span class="medh">Medications</span><span class="medsum" id="medSum"></span></summary>
+      <p class="muted" id="medNote" style="margin:0 0 10px;font-size:13px"></p>
+      <div id="medList"></div>
+      <button id="medOk" type="button" class="medaddb">✓ All taken as listed</button><button id="medAdd" type="button" class="medaddb">+ Add medication</button>
+      <datalist id="medlist"></datalist>
+    </details>
+    <section class="card sl" id="wtCard" aria-label="Weight">
+      <div class="slh"><h2>Weight</h2></div>
+      <div class="stepRow"><input id="wIn" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0.0" aria-label="Body weight in kg"><span class="muted">kg</span></div>
+    </section>
+    <section class="card sl" id="gsCard" aria-label="Sleep and steps from Google Health" hidden>
+      <div class="slh"><h2>Sleep &amp; steps</h2><span class="muted" style="font-size:12px">from Google Health</span></div>
+      <div class="ghrow"><div class="ghv"><span class="ghl">Sleep</span><span id="ghSl" class="ghn">&mdash;</span><span id="ghSl2" class="ghs"></span></div><div class="ghv"><span class="ghl">Steps</span><span id="ghSt" class="ghn">&mdash;</span></div></div>
+      <p class="muted" id="ghPullMsg" role="status" style="margin:8px 0 0;font-size:13px" hidden></p>
+      <button type="button" id="gsRef" class="rmore" style="margin-top:8px">Check again</button>
+    </section>
+    <section class="card sl" aria-label="Notes">
+      <div class="slh"><h2>Notes</h2></div>
+      <textarea id="noteTx" rows="5" maxlength="2000" placeholder="Mood, energy, training, anything worth remembering" aria-label="Notes"></textarea>
+    </section>
+  </div>
+  <datalist id="foodlist"></datalist><datalist id="ingredlist"></datalist>
+
+
+  <div data-tab="set" hidden>
+    <section class="card" id="docBox"><h2>Doctor summary</h2>
+      <p class="muted" style="margin:6px 0 10px;font-size:13px">A short summary (one or two pages) of weight, eating, symptoms, bowels and medications to show your GP or GI team. Print it, save it as a PDF or share it.</p>
+      <div class="row"><select id="docDays" aria-label="Period"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="docOpen" type="button" class="primary">Open summary</button></div>
     </section>
     <details class="card sl" id="ghCard"><summary><span class="medh">Google Health sync &amp; cloud backup</span><span class="medsum" id="ghSum"></span></summary>
       <p class="muted" style="margin:4px 0 8px;font-size:13px">Sends food and weight to the Google Health app and keeps a cloud copy of your data. Both happen automatically while the app is open.</p>
@@ -412,12 +447,8 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
         <div class="row" style="margin-top:8px"><button id="ghCheck">Check this day in Google Health</button><button id="ghClean">Fix duplicates</button></div>
       </details>
     </details>
-    <section class="card" id="docBox"><h2>Doctor summary</h2>
-      <p class="muted" style="margin:6px 0 10px;font-size:13px">A one-page summary of weight, eating, symptoms, bowels and medications to show your GP or GI team. Print it, save it as a PDF or share it.</p>
-      <div class="row"><select id="docDays" aria-label="Period"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="docOpen" type="button" class="primary">Open summary</button></div>
-    </section>
-    <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
-      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> <span style="opacity:.7">Version 105 · doctor summary</span></p>
+        <details class="card" id="bkBox"><summary>Backup file &amp; export (advanced)</summary>
+      <p class="muted" style="margin:8px 0">Data is stored only in this browser. Each backup is saved as one file named daily-log-backup.json. Save it to the same place each time and tap Replace, so you only ever keep the latest. <span id="lastBk"></span> </p>
       <div class="row"><select id="exDays" aria-label="Days to include"><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option></select><button id="exCopy" type="button">Copy summary for Claude</button></div>
       <p class="muted" id="exMsg" style="margin:4px 0 10px;font-size:13px">Copies a readable summary of your days so you can paste it into a chat and ask what might be affecting how you feel.</p>
       <div class="row"><button id="bkExport" class="primary">Export backup</button><input type="file" id="bkFile" accept=".json,application/json" aria-label="Backup file"></div>
@@ -425,35 +456,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-  </div>
-  <datalist id="foodlist"></datalist><datalist id="ingredlist"></datalist>
-
-  <div data-tab="diary" hidden>
-    <section class="card sl" aria-label="Notes">
-      <div class="slh"><h2>Notes</h2></div>
-      <textarea id="noteTx" rows="5" maxlength="2000" placeholder="Mood, energy, training, anything worth remembering" aria-label="Notes"></textarea>
-    </section>
-    <section class="card sl" id="wtCard" aria-label="Weight">
-      <div class="slh"><h2>Weight</h2></div>
-      <div class="stepRow"><input id="wIn" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0.0" aria-label="Body weight in kg"><span class="muted">kg</span></div>
-    </section>
-    <section class="card sl" id="gsCard" aria-label="Sleep and steps from Google Health" hidden>
-      <div class="slh"><h2>Sleep &amp; steps</h2><span class="muted" style="font-size:12px">from Google Health</span></div>
-      <div class="ghrow"><div class="ghv"><span class="ghl">Sleep</span><span id="ghSl" class="ghn">&mdash;</span><span id="ghSl2" class="ghs"></span></div><div class="ghv"><span class="ghl">Steps</span><span id="ghSt" class="ghn">&mdash;</span></div></div>
-      <p class="muted" id="ghPullMsg" role="status" style="margin:8px 0 0;font-size:13px" hidden></p>
-      <button type="button" id="gsRef" class="rmore" style="margin-top:8px">Check again</button>
-    </section>
-    <section class="card sl" id="bmCard" aria-label="Bowel movement">
-      <div class="slh"><h2>BM</h2></div>
-      <div class="bmrow"><label class="bmck"><input type="checkbox" id="bmY" aria-label="BM: yes"><span>Yes</span></label><label class="bmck"><input type="checkbox" id="bmN" aria-label="BM: no"><span>No</span></label><input id="bmTx" type="text" maxlength="120" placeholder="Short note (optional)" aria-label="BM note"></div>
-    </section>
-    <details class="card sl" id="medCard" aria-label="Medications">
-      <summary><span class="medh">Medications</span><span class="medsum" id="medSum"></span></summary>
-      <p class="muted" id="medNote" style="margin:0 0 10px;font-size:13px"></p>
-      <div id="medList"></div>
-      <button id="medOk" type="button" class="medaddb">✓ All taken as listed</button><button id="medAdd" type="button" class="medaddb">+ Add medication</button>
-      <datalist id="medlist"></datalist>
-    </details>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 106 · one Log page, new Settings page<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -1490,7 +1493,7 @@ $('kp').addEventListener('click',ev=>{if(ev.detail===0)kpKey(ev.target.closest('
   document.addEventListener('touchstart',ev=>{
     ok=false;drag=false;dx=0;if(ev.touches.length!==1)return;const t=ev.touches[0];
     if(t.clientX<24||t.clientX>innerWidth-24||blocked(ev.target))return;
-    if(['ea','nf','scan','ms','fp','cal'].some(id=>$(id)&&!$(id).hidden))return;
+    if(['ea','nf','scan','ms','fp','cal','doc'].some(id=>$(id)&&!$(id).hidden))return;
     x0=t.clientX;y0=t.clientY;t0=Date.now();ok=true},{passive:true});
   document.addEventListener('touchmove',ev=>{if(!ok)return;const t=ev.touches[0],ddx=t.clientX-x0,ddy=t.clientY-y0;
     if(!drag){if(Math.abs(ddx)<10)return;if(Math.abs(ddx)<Math.abs(ddy)*1.4){ok=false;return}drag=true;m.getAnimations().forEach(a=>a.cancel());x0=t.clientX-(ddx>0?10:-10)}
@@ -1559,17 +1562,18 @@ function goTo(el){
   el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),2200);
 }
 $('medOk').onclick=()=>{const d=$('date').value;db.medOk=db.medOk||{};if(medLogged(d)&&db.medOk[d])delete db.medOk[d];else db.medOk[d]=1;save();renderMeds();try{renderRem()}catch(e){}};
+const toToday=()=>{if(curTab!=='log')setTab('log')};
 $('remBar').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const r=b.dataset.r;
   if(r==='x'){try{localStorage.setItem('dailylog.rem',$('date').value)}catch(e){}renderRem();return}
   if(r==='more'){remOpen=!remOpen;renderRem();return}
   if(r==='feel'){const m=+b.dataset.m;openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(`tbody[data-m="${m}"] .fl td`)||document.querySelector(`tbody[data-m="${m}"] .fl`)),60);return}
-  if(r==='food'){setTab('log');setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
-  if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;setTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
-  if(r==='medy'){leaveInput();$('date').value=prev($('date').value);render();setTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
-  if(r==='med'){setTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
-  if(r==='weight'){setTab('diary');setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
-  setTab('diary');setTimeout(()=>goTo($('bmCard')),60);
+  if(r==='food'){toToday();setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
+  if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;toToday();openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
+  if(r==='medy'){leaveInput();$('date').value=prev($('date').value);render();toToday();const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
+  if(r==='med'){toToday();const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
+  if(r==='weight'){toToday();setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
+  toToday();setTimeout(()=>goTo($('bmCard')),60);
 });
 
 /* medications: no entry for a day = same as the most recent earlier entry */
@@ -1887,7 +1891,7 @@ function renderNudge(){
   $('bkNudge').hidden=!show;
   if(show)$('bkNudgeT').textContent=n===null?'No backup yet. Your data lives only on this phone.':(n===1?'Last backup was yesterday.':'Last backup was '+n+' days ago.');
 }
-$('bkNudgeGo').onclick=doBackup;
+$('bkNudgeGo').onclick=()=>{setTab('set');$('bkBox').open=true;doBackup()};
 $('bkNudgeLater').onclick=()=>{try{localStorage.setItem('dailylog.nudge',String(Date.now()+3*36e5))}catch(e){}renderNudge()};
 $('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(f){$('bk').value=await f.text();bkMsg('File loaded. Choose an import mode, then press Import.')}};
 $('bkImport').onclick=()=>{
