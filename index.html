@@ -460,7 +460,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 107 · Diary tab back, Foods and Recipes together<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 108 · keeps your place when you change day<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -1379,7 +1379,7 @@ function renderWeek(){
 try{const w=localStorage.getItem('dailylog.wk');if(w&&[...$('wkRange').options].some(o=>o.value===w))$('wkRange').value=w}catch(e){}
 $('wkRange').onchange=()=>{try{localStorage.setItem('dailylog.wk',$('wkRange').value)}catch(e){}renderWeek()};
 function updToday(){$('todayRow').hidden=$('date').value===iso(new Date())}
-$('todayD').onclick=()=>{$('date').value=iso(new Date());render()};
+$('todayD').onclick=()=>keepPlace(()=>{$('date').value=iso(new Date());render()});
 function renderSleep(){
   const d=$('date').value;
   if(document.activeElement!==$('noteTx'))$('noteTx').value=db.notes[d]||'';
@@ -1511,7 +1511,7 @@ $('kp').addEventListener('click',ev=>{if(ev.detail===0)kpKey(ev.target.closest('
   const end=ev=>{if(!ok)return;ok=false;if(!drag)return;drag=false;
     const v=Math.abs(dx)/Math.max(Date.now()-t0,1);
     if(Math.abs(dx)<30||(Math.abs(dx)<70&&v<.45)||(window.getSelection&&String(getSelection()).length)){back();return}
-    put(0);m.getAnimations().forEach(a=>a.cancel());window.__quickSlide=1;$(dx<0?'nextD':'prevD').click();window.__quickSlide=0;try{scrollTo({top:0})}catch(e){}};
+    put(0);m.getAnimations().forEach(a=>a.cancel());window.__quickSlide=1;$(dx<0?'nextD':'prevD').click();window.__quickSlide=0};
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',ev=>{if(drag){drag=false;ok=false;back()}},{passive:true});
 })();
 
@@ -1871,8 +1871,22 @@ $('range').onchange=charts;
 function daySlide(dir){try{if(reduceMotion())return;const m=document.querySelector('main');m.getAnimations().forEach(a=>a.cancel());if(window.__quickSlide){m.animate([{opacity:.35,transform:'translate3d('+(dir*14)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:140,easing:'cubic-bezier(.2,.8,.2,1)'});return}m.animate([{opacity:0,transform:'translate3d('+(dir*30)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.16,1,.3,1)'})}catch(e){}}
 /* finish an open text box (and close the keypad) before the day changes, so it saves to the right day */
 function leaveInput(){const el=document.activeElement;if(el&&el.matches&&el.matches('input,textarea,select')){try{kpCommit(el)}catch(e){}el.blur()}try{kpHide()}catch(e){}}
-$('prevD').onclick=()=>{leaveInput();$('date').value=prev($('date').value);render();daySlide(-1)};
-$('nextD').onclick=()=>{leaveInput();const t=new Date($('date').value+'T00:00:00');t.setDate(t.getDate()+1);$('date').value=iso(t);render();daySlide(1)};
+/* Keep your place on the page when the day changes: hold the card or meal at the top of the screen where it was.
+   If a shorter day can't scroll that far, the place is remembered until you scroll yourself. */
+let keepPos=null;
+function posEls(){return[...document.querySelectorAll('[data-tab]:not([hidden]) .card,[data-tab]:not([hidden]) tbody[data-m]')].filter(e=>e.getClientRects().length)}
+const posKey=e=>e.dataset.m!==undefined?'m'+e.dataset.m:'c'+[...document.querySelectorAll('[data-tab]:not([hidden]) .card')].indexOf(e);
+const posFind=k=>k[0]==='m'?document.querySelector('[data-tab]:not([hidden]) tbody[data-m="'+k.slice(1)+'"]'):document.querySelectorAll('[data-tab]:not([hidden]) .card')[+k.slice(1)];
+function posNow(){let hit=null;if(scrollY>2)posEls().forEach(e=>{const t=e.getBoundingClientRect().top;if(!hit||(t<=70&&t>=hit.t)||(hit.t>70&&t<hit.t))hit={t,k:posKey(e)}});return{tab:curTab,y:scrollY,el:hit}}
+function keepPlace(change){
+  const p=keepPos&&keepPos.tab===curTab&&Math.abs(scrollY-keepPos.at)<3?keepPos:posNow();
+  change();
+  let y=p.y;
+  if(p.el){const e=posFind(p.el.k);if(e&&e.getClientRects().length){const r=e.getBoundingClientRect();y=scrollY+r.top-Math.max(p.el.t,Math.min(0,48-r.height))}}
+  scrollTo(0,Math.max(0,y));p.at=scrollY;keepPos=p;
+}
+$('prevD').onclick=()=>{keepPlace(()=>{leaveInput();$('date').value=prev($('date').value);render()});daySlide(-1)};
+$('nextD').onclick=()=>{keepPlace(()=>{leaveInput();const t=new Date($('date').value+'T00:00:00');t.setDate(t.getDate()+1);$('date').value=iso(t);render()});daySlide(1)};
 $('gK').onchange=()=>{goals();const o=db.goals.k,n=num($('gK').value),r=o?n/o:1;db.goals.k=n;db.mg.p=Math.round(db.mg.p*r);db.mg.f=Math.round(db.mg.f*r);save();render()};
 $('gP').onchange=()=>{goals();db.mg.p=num($('gP').value);save();render()};
 $('gF').onchange=()=>{goals();db.mg.f=num($('gF').value);save();render()};
@@ -1982,7 +1996,7 @@ $('cal').addEventListener('click',e=>{if(e.target===$('cal'))closeCal()});
 $('calP').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);calDraw()};
 $('calN').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);calDraw()};
 $('calToday').onclick=()=>{leaveInput();$('date').value=iso(new Date());render();closeCal()};
-$('calG').addEventListener('click',e=>{const b=e.target.closest('.cald[data-d]');if(!b)return;leaveInput();const old=$('date').value;$('date').value=b.dataset.d;render();daySlide(b.dataset.d<old?-1:1);closeCal()});
+$('calG').addEventListener('click',e=>{const b=e.target.closest('.cald[data-d]');if(!b)return;leaveInput();const old=$('date').value;keepPlace(()=>{$('date').value=b.dataset.d;render()});daySlide(b.dataset.d<old?-1:1);closeCal()});
 /* Automatic Google Health sync and cloud backup (runs while the app is open) */
 const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return String(h)};
 const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
