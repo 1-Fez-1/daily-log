@@ -475,7 +475,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 110 · routine: supplements and habits<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 111 · routine items can follow a food<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -1016,7 +1016,7 @@ function tabPill(animate){const nav=document.querySelector('.tabs');if(!nav)retu
   const b=nav.querySelector('button[aria-selected=true]');if(!b){p.style.opacity=0;return}p.style.opacity=1;if(!animate)p.style.transition='none';
   p.style.width=b.offsetWidth+'px';p.style.transform='translateX('+b.offsetLeft+'px)';if(!animate){p.offsetWidth;p.style.transition=''}}
 addEventListener('resize',()=>tabPill(false));
-function setTab(t){setTimeout(()=>{try{remFit()}catch(e){}},30);const o=TAB_ORDER(),dir=curTab&&o.indexOf(t)>=0&&o.indexOf(curTab)>=0?Math.sign(o.indexOf(t)-o.indexOf(curTab)):0,first=curTab===null;curTab=t;setTimeout(()=>kBarQ(),40);document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('graphsBtn').setAttribute('aria-pressed',t==='graphs');window.scrollTo(0,0);tabPill(!first);
+function setTab(t){if(t==='diary')setTimeout(()=>{try{if(rtEdit===null)renderRt()}catch(e){}},0);setTimeout(()=>{try{remFit()}catch(e){}},30);const o=TAB_ORDER(),dir=curTab&&o.indexOf(t)>=0&&o.indexOf(curTab)>=0?Math.sign(o.indexOf(t)-o.indexOf(curTab)):0,first=curTab===null;curTab=t;setTimeout(()=>kBarQ(),40);document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$('graphsBtn').setAttribute('aria-pressed',t==='graphs');window.scrollTo(0,0);tabPill(!first);
   if(!first&&!reduceMotion())document.querySelectorAll('[data-tab]:not([hidden])').forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.animate([{opacity:0,transform:'translate3d('+(dir*20)+'px,0,0)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})})}
 function reduceMotion(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
@@ -1792,7 +1792,7 @@ function buildExport(n){
     const bm=db.bm[d];if(bm)bits.push('BM '+(bm.y?'yes':bm.n?'no':'')+(bm.t?' ('+bm.t+')':''));
     if(bits.length)L.push('  '+bits.join(' | '));
     const med=medFor(d);if(med.list.length)L.push('  Medications: '+med.list.map(x=>{const reg=medReg(x),tk=medTakenQ(d,x);return x.n+(x.d?' '+x.d:'')+(reg===0?' as needed':reg>1?' x'+reg+'/day':'')+(tk!==reg?(reg===0?' (taken '+tk+'x)':' (taken '+tk+' of '+reg+')'):'')}).join('; ')+(med.assumed?' (carried forward)':''));
-    {const a=rtActive(d),t=a.filter(x=>x.mode==='usual'&&!rtMark(d,x)).map(rtLab),k=a.filter(x=>x.mode==='usual'&&rtMark(d,x)).map(rtLab),o=a.filter(x=>x.mode==='tap'&&rtMark(d,x)).map(rtLab),c=rtChanges().filter(x=>x.d===d).map(x=>x.t);if(t.length||k.length||o.length||c.length)L.push('  Routine: '+[t.length&&'assumed as usual: '+t.join(', '),k.length&&'skipped: '+k.join(', '),o.length&&'done: '+o.join(', '),c.length&&'CHANGED: '+c.join('; ')].filter(Boolean).join(' | '))}
+    {const a=rtActive(d),t=a.filter(x=>x.mode==='usual'&&!rtMark(d,x)&&!rtWait(d,x)).map(x=>rtLab(x)+(x.food?' (from food log)':'')),k=a.filter(x=>x.mode==='usual'&&rtMark(d,x)).map(rtLab),o=a.filter(x=>x.mode==='tap'&&rtMark(d,x)).map(rtLab),c=rtChanges().filter(x=>x.d===d).map(x=>x.t);if(t.length||k.length||o.length||c.length)L.push('  Routine: '+[t.length&&'assumed as usual: '+t.join(', '),rtActive(d).filter(x=>rtWait(d,x)).length&&'not yet: '+rtActive(d).filter(x=>rtWait(d,x)).map(rtLab).join(', '),k.length&&'skipped: '+k.join(', '),o.length&&'done: '+o.join(', '),c.length&&'CHANGED: '+c.join('; ')].filter(Boolean).join(' | '))}
     if(db.notes[d])L.push('  Notes: '+String(db.notes[d]).replace(/\s+/g,' ').trim());
     const mt=db.mt[d]||{},mf=(db.mf||{})[d]||{},fe=db.feel[d]||{};
     MEALS.forEach((nm,m)=>{
@@ -2115,10 +2115,16 @@ $('ghClean').onclick=async()=>{
    db.rt = [{id,n,mode:'usual'|'tap',hist:[{d,on,q}]}], db.rtDay[date][id] = skipped (usual) or done (tap) */
 let rtEdit=null,rtSug=null;
 const rtAt=(x,d)=>{let r=null;x.hist.forEach(h=>{if(h.d<=d&&(!r||h.d>=r.d))r=h});return r};
-const rtActive=d=>db.rt.map(x=>{const h=rtAt(x,d);return h&&h.on?{id:x.id,n:x.n,mode:x.mode,q:h.q||''}:null}).filter(Boolean);
-const rtMark=(d,x)=>!!((db.rtDay[d]||{})[x.id]);
+const rtActive=d=>db.rt.map(x=>{const h=rtAt(x,d);return h&&h.on?{id:x.id,n:x.n,mode:x.mode,q:h.q||'',food:x.food}:null}).filter(Boolean);
+/* an item can follow a food: x.food logged in Snacks that day = done. A tap overrides it for the day (1 = marked, 2 = not marked) */
+const rtHas=(d,f)=>(db.days[d]||[]).some(e=>/snack/i.test(MEALS[e.m??0]||'')&&String(e.n).toLowerCase().includes(f.toLowerCase()));
+const rtAuto=(d,x)=>x.mode==='tap'?rtHas(d,x.food):!rtHas(d,x.food)&&d<iso(new Date());
+const rtMark=(d,x)=>{const o=(db.rtDay[d]||{})[x.id];return o===1?true:!x.food?false:o===2?false:rtAuto(d,x)};
+const rtWait=(d,x)=>!!x.food&&x.mode==='usual'&&d>=iso(new Date())&&!rtHas(d,x.food)&&!(db.rtDay[d]||{})[x.id];
+/* the morning drink follows the electrolyte sachet when one has been logged in Snacks */
+function rtLink(){let c=false;db.rt.forEach(x=>{if(x.food===undefined&&/^morning drink$/i.test(x.n)&&Object.keys(db.days).some(d=>rtHas(d,'electrolyte sachet'))){x.food='Electrolyte Sachet';c=true}});return c}
 const rtLab=x=>x.n+(x.q?' '+x.q:'');
-function rtSetMark(d,id,v){const o=db.rtDay[d]=db.rtDay[d]||{};if(v)o[id]=1;else delete o[id];if(!Object.keys(o).length)delete db.rtDay[d]}
+function rtSetMark(d,id,v){const o=db.rtDay[d]=db.rtDay[d]||{};if(v)o[id]=v;else delete o[id];if(!Object.keys(o).length)delete db.rtDay[d]}
 function rtSetHist(x,d,on,q){x.hist=x.hist.filter(h=>h.d!==d);x.hist.push({d,on,q});x.hist.sort((a,b)=>a.d<b.d?-1:1);x.hist=x.hist.filter((h,i,a)=>i?h.on!==a[i-1].on||(h.on&&h.q!==a[i-1].q):h.on)}
 function rtChanges(){const o=[];db.rt.forEach(x=>{if(x.mode!=='usual')return;x.hist.forEach((h,i)=>{const p=x.hist[i-1];if(!p&&(!x.known||!h.on))return;o.push({d:h.d,id:x.id,t:!p?'started '+rtLab({n:x.n,q:h.q}):!h.on?'stopped '+x.n:!p.on?'restarted '+rtLab({n:x.n,q:h.q}):x.n+' '+(p.q||'(no amount)')+' \u2192 '+(h.q||'(no amount)')})})});return o.sort((a,b)=>a.d<b.d?-1:1)}
 const rtDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
@@ -2141,13 +2147,13 @@ function rtFind(){
 }
 const rtD=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
 function renderRt(){
-  const c=$('rtCard');if(!c)return;const d=$('date').value,a=rtActive(d),us=a.filter(x=>x.mode==='usual'),sk=us.filter(x=>rtMark(d,x)),dn=a.filter(x=>x.mode==='tap'&&rtMark(d,x));
-  $('rtSum').textContent=!db.rt.length?'Set up':[us.length?(sk.length?'Skipped '+sk.map(x=>x.n).join(', '):us.length+' as usual'):'',dn.map(x=>x.n).join(', ')].filter(Boolean).join(' \u00b7 ')||'Nothing marked';
+  const c=$('rtCard');if(!c)return;const d=$('date').value,a=rtActive(d),us=a.filter(x=>x.mode==='usual'),sk=us.filter(x=>rtMark(d,x)),wt=us.filter(x=>rtWait(d,x)),dn=a.filter(x=>x.mode==='tap'&&rtMark(d,x));
+  $('rtSum').textContent=!db.rt.length?'Set up':[us.length?(sk.length?'Skipped '+sk.map(x=>x.n).join(', '):(us.length-wt.length)+' as usual'+(wt.length?' \u00b7 '+wt.map(x=>x.n).join(', ')+' not yet':'')):'',dn.map(x=>x.n).join(', ')].filter(Boolean).join(' \u00b7 ')||'Nothing marked';
   $('rtNote').textContent=db.rt.length?'Everything carries on by itself. Tap only what was different on this day.':'Supplements and habits that carry on by themselves until you change them. Start by finding them in your notes.';
   $('rtAsk').innerHTML=d===iso(new Date())&&rtDue()?'<div class="rtask"><span>Is this list still right?</span><button type="button" data-ra="ok" class="primary">Yes</button></div>':'';
   $('rtList').innerHTML=db.rt.map(x=>{const h=rtAt(x,d),on=!!(h&&h.on),mk=rtMark(d,x),ed=rtEdit===x.id,later=!h&&x.hist[0];
-    return `<div class="rtr${on?'':' off'}" data-id="${esc(x.id)}"><div class="rl"><div class="rn">${esc(x.n)}<small>${on?[h.q?esc(h.q):'',x.mode==='usual'?(x.known?'since ':'noted since ')+rtD(h.d):'tap on days you do it'].filter(Boolean).join(' \u00b7 '):later?'starts '+rtD(later.d):'stopped '+(h?rtD(h.d):'')}</small></div>${on?(x.mode==='usual'?`<button type="button" class="rtog${mk?' on':''}" data-ra="mark" aria-pressed="${mk}">${mk?'Skipped':'As usual'}</button>`:`<button type="button" class="rtog${mk?' on':''}" data-ra="mark" aria-pressed="${mk}">${mk?'\u2713 Done':'Not done'}</button>`):''}<button type="button" data-ra="edit" aria-expanded="${ed}" aria-label="Change ${esc(x.n)}">Change</button></div>`+
-      (ed?`<div class="rte"><input data-rf="n" value="${esc(x.n)}" maxlength="60" aria-label="Name"><input data-rf="q" value="${esc(on?h.q||'':'')}" maxlength="40" placeholder="Amount (optional)" aria-label="Amount"><select data-rf="mode" aria-label="How it works"><option value="usual"${x.mode==='usual'?' selected':''}>Usually yes</option><option value="tap"${x.mode==='tap'?' selected':''}>Only when I tap</option></select></div><p class="muted" style="font-size:13px;margin:8px 0 0">Amount changes, stopping and restarting apply from ${rtD(d)}, the day you have open.</p><div class="rte"><button type="button" class="primary" data-ra="save">Save</button><button type="button" data-ra="${on?'stop':'start'}">${on?'Stop':'Start again'} from ${rtD(d)}</button><button type="button" data-ra="del">Delete</button></div>`:'')+'</div>'}).join('');
+    return `<div class="rtr${on?'':' off'}" data-id="${esc(x.id)}"><div class="rl"><div class="rn">${esc(x.n)}<small>${on?[h.q?esc(h.q):'',x.mode==='usual'?(x.known?'since ':'noted since ')+rtD(h.d):x.food?'':'tap on days you do it',x.food?'follows '+esc(x.food)+' in Snacks':''].filter(Boolean).join(' \u00b7 '):later?'starts '+rtD(later.d):'stopped '+(h?rtD(h.d):'')}</small></div>${on?(x.mode==='usual'?`<button type="button" class="rtog${mk?' on':''}" data-ra="mark" aria-pressed="${mk}">${mk?'Skipped':rtWait(d,x)?'Not yet':x.food?'\u2713 Had it':'As usual'}</button>`:`<button type="button" class="rtog${mk?' on':''}" data-ra="mark" aria-pressed="${mk}">${mk?'\u2713 Done':'Not done'}</button>`):''}<button type="button" data-ra="edit" aria-expanded="${ed}" aria-label="Change ${esc(x.n)}">Change</button></div>`+
+      (ed?`<div class="rte"><input data-rf="n" value="${esc(x.n)}" maxlength="60" aria-label="Name"><input data-rf="q" value="${esc(on?h.q||'':'')}" maxlength="40" placeholder="Amount (optional)" aria-label="Amount"><select data-rf="mode" aria-label="How it works"><option value="usual"${x.mode==='usual'?' selected':''}>Usually yes</option><option value="tap"${x.mode==='tap'?' selected':''}>Only when I tap</option></select><input data-rf="food" list="foodlist" value="${esc(x.food||'')}" maxlength="80" placeholder="Follow a food in Snacks (optional)" aria-label="Follow a food in Snacks" style="flex-basis:100%"></div><p class="muted" style="font-size:13px;margin:8px 0 0">Amount changes, stopping and restarting apply from ${rtD(d)}, the day you have open.</p><div class="rte"><button type="button" class="primary" data-ra="save">Save</button><button type="button" data-ra="${on?'stop':'start'}">${on?'Stop':'Start again'} from ${rtD(d)}</button><button type="button" data-ra="del">Delete</button></div>`:'')+'</div>'}).join('');
   $('rtFound').innerHTML=rtSug===null?'':!rtSug.length?'<p class="muted" style="margin:10px 0 0">Nothing new found in your notes.</p>':'<p style="margin:12px 0 6px"><b>Found in your notes</b><br><span class="muted" style="font-size:13px">Untick anything that isn\u2019t part of your routine. Items are left unticked if you mentioned them once and didn\u2019t say you\u2019d started.</span></p>'+rtSug.map((r,i)=>`<label class="rtf"><input type="checkbox" data-rs="${i}"${r.pick?' checked':''}><span>${esc(r.n)}${r.q?' \u00b7 '+esc(r.q):''}<small>${r.mode==='usual'?(r.start?'Started ':'First noted ')+rtD(r.from)+' \u00b7 in '+r.n0+' note'+(r.n0>1?'s':'')+(r.skip.length?' \u00b7 skipped '+r.skip.map(rtD).join(', '):''):'Only when you tap \u00b7 '+r.days.length+' past day'+(r.days.length>1?'s':'')+' marked from your notes'}</small></span></label>`).join('')+'<div class="row" style="margin-top:8px"><button type="button" class="primary" data-ra="addf">Add ticked</button><button type="button" data-ra="nof">Not now</button></div>';
 }
 const rtId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -2159,11 +2165,11 @@ $('rtCard').addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-ra]');if(!b)return;const a=b.dataset.ra,d=$('date').value,row=b.closest('.rtr'),x=row&&db.rt.find(y=>y.id===row.dataset.id);
   if(a==='ok')db.rtOk=iso(new Date());
   else if(a==='nof'){rtSug=null;renderRt();return}
-  else if(a==='addf'){rtSug.filter(r=>r.pick).forEach(r=>{const y={id:rtId(),n:r.n,mode:r.mode,hist:[{d:r.from,on:true,q:r.q}]};if(r.start)y.known=1;db.rt.push(y);(r.mode==='tap'?r.days:r.skip).forEach(k=>rtSetMark(k,y.id,1))});rtSug=null;db.rtOk=iso(new Date())}
+  else if(a==='addf'){rtSug.filter(r=>r.pick).forEach(r=>{const y={id:rtId(),n:r.n,mode:r.mode,hist:[{d:r.from,on:true,q:r.q}]};if(r.start)y.known=1;db.rt.push(y);(r.mode==='tap'?r.days:r.skip).forEach(k=>rtSetMark(k,y.id,1))});rtSug=null;rtLink();db.rtOk=iso(new Date())}
   else if(!x)return;
-  else if(a==='mark')rtSetMark(d,x.id,!rtMark(d,x));
+  else if(a==='mark'){if(x.food){const w=rtWait(d,x)?false:!rtMark(d,x);rtSetMark(d,x.id,rtWait(d,x)?2:w===rtAuto(d,x)&&!(d>=iso(new Date())&&!rtHas(d,x.food))?0:w?1:2)}else rtSetMark(d,x.id,rtMark(d,x)?0:1)}
   else if(a==='edit'){rtEdit=rtEdit===x.id?null:x.id;renderRt();return}
-  else if(a==='save'){const g=k=>row.querySelector('[data-rf='+k+']').value.trim(),h=rtAt(x,d),n=g('n'),mode=g('mode');if(n)x.n=n;
+  else if(a==='save'){const g=k=>row.querySelector('[data-rf='+k+']').value.trim(),h=rtAt(x,d),n=g('n'),mode=g('mode');if(n)x.n=n;if((x.food||'')!==g('food')){x.food=g('food');Object.keys(db.rtDay).forEach(k=>{if(db.rtDay[k][x.id]===2)rtSetMark(k,x.id,0)})}
     if(mode!==x.mode){x.mode=mode;Object.keys(db.rtDay).forEach(k=>rtSetMark(k,x.id,0))}
     if(h&&h.on&&(h.q||'')!==g('q')){if(!h.q||h.d===d)h.q=g('q');else rtSetHist(x,d,true,g('q'))}rtEdit=null}
   else if(a==='stop'){const h=rtAt(x,d);if(h&&h.d===d&&x.hist.length===1){h.on=false}else rtSetHist(x,d,false,'');rtEdit=null}
@@ -2181,6 +2187,7 @@ function renderRtCh(ds){
     return `<div class="rch2"><b>${rtD(c.d)}: ${esc(c.t)}</b><br>${L}${b.t&&a.t?'<br>Time to finish a meal '+fmtDur(Math.round(b.t))+' \u2192 '+fmtDur(Math.round(a.t)):''}${near.length?'<small>Hard to separate from: '+esc(near.join('; '))+'</small>':''}</div>`}).join('');
 }
 if(!db.rt.length&&Object.values(db.notes||{}).some(Boolean)&&!localStorage.getItem('dailylog.rtSeen')){rtSug=rtFind();if(rtSug.length)$('rtCard').open=true;else rtSug=null;try{localStorage.setItem('dailylog.rtSeen','1')}catch(e){}}
+if(rtLink())save();
 renderRt();renderRem();
 /* Sleep and steps read back from Google Health */
 var ghPullBusy=false,ghPullAt=0,ghPullTried={};
