@@ -311,6 +311,9 @@ body.kp-open{padding-bottom:var(--kp-h,0px)}body.kp-open #ea,body.kp-open #nf,bo
 .mmw{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.mmiss{border:0;background:none;color:var(--muted);font-size:12px;padding:2px 0;min-height:24px}.mmiss.on{color:#c0392b;font-weight:600}
 .mstep{display:flex;align-items:center;gap:4px;flex:0 0 auto}.mstep .mm{width:40px;min-height:40px;padding:0;font-size:20px;background:var(--soft);border:0;border-radius:10px}
 .mc{display:flex;flex-direction:column;align-items:center;min-width:48px;line-height:1.1}.mc b{font-size:17px}.mc small{font-size:11px;color:var(--muted)}.mrow.diff .mc b{color:#c0392b}
+.rtr{border-top:1px solid var(--line);padding:8px 0}.rtr .rl{display:flex;align-items:center;gap:8px}.rtr .rn{flex:1;min-width:0}.rtr .rn small{display:block;color:var(--muted);font-size:13px}.rtr button{min-height:40px;padding:4px 12px;font-size:14px}.rtr .rtog{min-width:92px;background:var(--soft);border:0}.rtr .rtog.on{background:var(--ink);color:var(--bg)}.rtr.off .rn{opacity:.65}
+.rte{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rte input,.rte select{flex:1 1 130px;min-width:0}.card label.rtf{display:flex;gap:12px;align-items:flex-start;padding:9px 0;margin:0;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}.rtf input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:1px 0 0;padding:0}.rtf span{flex:1;min-width:0}.rtf small{display:block;color:var(--muted);font-size:13px}.rtask{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px}.rtask span{flex:1}
+.rch2{border-top:1px solid var(--line);padding:9px 0;font-size:14px}.rch2 small{color:var(--muted);font-size:13px;display:block}
 .medaddb{width:100%;margin-top:8px;background:var(--soft);border:0;min-height:44px;font-weight:600;border-radius:10px}
 .msh{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.msh h2{margin:0!important}.msh button{width:40px;min-height:40px;padding:0;border:0;background:var(--soft);color:var(--muted);border-radius:999px}
 .msl{display:block;font-size:13px;color:var(--muted);margin-top:10px;flex:1}.msl input,.msl select{display:block;width:100%;margin-top:4px;min-height:44px;font-size:17px}.msrow{display:flex;gap:10px}.msrow .msl:first-child{flex:1.4}
@@ -318,10 +321,15 @@ body.kp-open{padding-bottom:var(--kp-h,0px)}body.kp-open #ea,body.kp-open #nf,bo
 .msb{display:flex;gap:10px;margin-top:16px}.msb button{flex:1;min-height:46px}
 #medNote button{min-height:30px;padding:3px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:999px}
 #medCard>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-height:28px}
+#rtCard>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-height:28px}
 #medCard>summary::-webkit-details-marker{display:none}
+#rtCard>summary::-webkit-details-marker{display:none}
 #medCard>summary:after{content:"\25b8";font-size:12px;transition:transform .15s;margin-left:auto;flex:0 0 auto}#medCard[open]>summary:after{transform:rotate(90deg)}
+#rtCard>summary:after{content:"\25b8";font-size:12px;transition:transform .15s;margin-left:auto;flex:0 0 auto}#rtCard[open]>summary:after{transform:rotate(90deg)}
 #medCard .medsum{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rtCard .medsum{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #medCard[open]>summary .medsum{display:none}#medCard[open]>summary{margin-bottom:10px}
+#rtCard[open]>summary .medsum{display:none}#rtCard[open]>summary{margin-bottom:10px}
 .top .dn{flex:1 1 auto;min-width:0}.top .dn input{min-width:0;flex:1 1 auto}.top .dn button{flex:0 0 38px;width:38px;padding:0}
 #graphsBtn{flex:0 0 auto;width:auto;padding:0 18px;background:var(--soft);border:0;font-size:15px;font-weight:600}#graphsBtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #scanBtn{flex:0 0 auto;padding:0 12px}
@@ -422,6 +430,12 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <button id="medOk" type="button" class="medaddb">✓ All taken as listed</button><button id="medAdd" type="button" class="medaddb">+ Add medication</button>
       <datalist id="medlist"></datalist>
     </details>
+    <details class="card sl" id="rtCard" aria-label="Routine: supplements and habits">
+      <summary><span class="medh">Routine</span><span class="medsum" id="rtSum"></span></summary>
+      <p class="muted" id="rtNote" style="margin:0 0 6px;font-size:13px"></p>
+      <div id="rtAsk"></div><div id="rtList"></div><div id="rtFound"></div>
+      <div class="row" style="margin-top:10px"><button id="rtAdd" type="button">+ Add</button><button id="rtScan" type="button">Find in my notes</button></div>
+    </details>
     <section class="card sl" id="wtCard" aria-label="Weight">
       <div class="slh"><h2>Weight</h2></div>
       <div class="stepRow"><input id="wIn" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0.0" aria-label="Body weight in kg"><span class="muted">kg</span></div>
@@ -461,7 +475,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 109 · finish a meal at bedtime<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 110 · routine: supplements and habits<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -472,6 +486,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
     <section class="card"><h2>Macros (g)</h2><div class="lg"><span><i style="background:var(--pro)"></i>Protein</span><span><i style="background:var(--c)"></i>Carbs</span><span><i style="background:var(--f)"></i>Fat</span></div><div id="chMac"></div></section>
     <section class="card"><h2>Water (ml)</h2><div id="chWat"></div></section>
     <section class="card"><h2>Symptom score after meals (1-10)</h2><div id="chFeel"></div></section>
+    <section class="card" id="rtChCard" hidden><h2>Routine changes</h2><div id="chRt"></div></section>
     <section class="card"><h2>Meal duration</h2><div id="chDur"></div></section>
     <section class="card"><h2>Eating speed</h2><div id="chSpd"></div></section>
     <section class="card"><h2>Calories per waking minute</h2><div id="chAwk"></div></section>
@@ -618,7 +633,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
 const KEY='dailylog.v1',MEALS=['Meal 1','Meal 2','Meal 3','Meal 4','Snacks'],F=['k','p','c','f'],LBL={k:'kcal',p:'P g',c:'C g',f:'F g'};
 let db={goals:{k:2000},split:{p:30,f:25},days:{},weights:{},foods:[],meals:[],m4:{},water:{},waterGoal:2000,recipes:[],sleep:{},notes:{},feel:{},mt:{},bm:{},med:{},steps:{},medTaken:{}};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
+db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.rt=db.rt||[];db.rtDay=db.rtDay||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
 /* one-time-safe tidy: removes exact duplicate medication lines within a day and gives unit-less doses the unit used for the same medicine elsewhere */
 function medClean(){
   const norm=x=>String(x==null?'':x).trim().replace(/\s+/g,' '),parse=d=>{const m=norm(d).match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:m[1],u:m[2].trim()}:null};
@@ -789,8 +804,9 @@ function charts(){
    if(!rows.length)$('chAwk').innerHTML=NONE('Needs sleep times from Google Health (or typed in) on days with food logged.');
    else{const av=rows.reduce((x,y)=>x+y.r,0)/rows.length,dw=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],td=iso(new Date());
      $('chAwk').innerHTML=`<p class="muted" style="margin:0 0 6px">Calories eaten \u00f7 minutes awake (wake-up to next bedtime). Average ${av.toFixed(2)} kcal/min.</p><table class="awt"><thead><tr><th>Day</th><th>Awake</th><th>kcal</th><th>kcal/min</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${dw[new Date(x.d+'T12:00:00').getDay()]} ${+x.d.slice(8)}/${+x.d.slice(5,7)}${x.d===td?' <span class="muted">(so far)</span>':''}</td><td>${fmtDur(x.a)}</td><td>${Math.round(x.k)}</td><td><b>${x.r.toFixed(2)}</b></td></tr>`).join('')}</tbody></table>`}}
-  if(!A.some(x=>x.fn))$('chFeel').innerHTML=NONE('Give a symptom score after a meal to see this graph.');
-  else $('chFeel').innerHTML=frame(lab(ds[0]),lab(end),10,0,series(A.map((x,i)=>x.fn?[i,x.fa]:null).filter(Boolean),'var(--ink)',B,0,10,names,'/10'+per),'Symptom score after meals');
+  if(!A.some(x=>x.fn)){$('chFeel').innerHTML=NONE('Give a symptom score after a meal to see this graph.');renderRtCh(ds)}
+  else $('chFeel').innerHTML=frame(lab(ds[0]),lab(end),10,0,series(A.map((x,i)=>x.fn?[i,x.fa]:null).filter(Boolean),'var(--ink)',B,0,10,names,'/10'+per)+rtChanges().map(c=>{const i=bk.findIndex(a=>a.includes(c.d));return i<0?'':`<line x1="${cx(i,B)}" x2="${cx(i,B)}" y1="${G.t}" y2="${G.t+CH}" stroke="var(--muted)" stroke-dasharray="3 3"><title>${c.d}: ${esc(c.t)}</title></line>`}).join(''),'Symptom score after meals')+(rtChanges().some(c=>ds.includes(c.d))?'<p class="muted" style="margin:4px 0 0;font-size:13px">Dashed lines mark routine changes, listed below.</p>':'');
+  renderRtCh(ds);
   const wp=A.map((x,i)=>x.w!=null?[i,x.w]:null).filter(Boolean);
   if(wp.length<2)$('chWt').innerHTML=NONE('Enter your weight on two or more days in this range.');
   else{
@@ -1394,7 +1410,7 @@ $('todayD').onclick=()=>keepPlace(()=>{$('date').value=iso(new Date());render()}
 function renderSleep(){
   const d=$('date').value;
   if(document.activeElement!==$('noteTx'))$('noteTx').value=db.notes[d]||'';
-  renderRem();renderMeds();try{renderGhCard()}catch(e){}const bm=db.bm[d]||{};$('bmY').checked=!!bm.y;$('bmN').checked=!!bm.n;if(document.activeElement!==$('bmTx'))$('bmTx').value=bm.t||'';
+  renderRem();renderMeds();renderRt();try{renderGhCard()}catch(e){}const bm=db.bm[d]||{};$('bmY').checked=!!bm.y;$('bmN').checked=!!bm.n;if(document.activeElement!==$('bmTx'))$('bmTx').value=bm.t||'';
 }
 function setBM(ev){if(ev&&ev.target===$('bmY')&&$('bmY').checked)$('bmN').checked=false;if(ev&&ev.target===$('bmN')&&$('bmN').checked)$('bmY').checked=false;const d=$('date').value,y=$('bmY').checked,n=$('bmN').checked,t=$('bmTx').value.trim();if(!y&&!n&&!t)delete db.bm[d];else{db.bm[d]={t};if(y)db.bm[d].y=true;if(n)db.bm[d].n=true}save();renderWeek();renderRem()}
 $('bmY').addEventListener('change',setBM);$('bmN').addEventListener('change',setBM);$('bmTx').addEventListener('input',()=>{clearTimeout(bmT);bmT=setTimeout(()=>setBM(),300)});
@@ -1548,6 +1564,7 @@ function remMissing(){
   if(ms.length)out.push({k:'feel',t:'Sx \u00b7 '+mealsTxt(ms),m:ms[0]});
   const bm=db.bm[d]||{};
   if(on('bm')&&!bm.y&&!bm.n&&(d<today||h>=18))out.push({k:'bm',t:'BM'});
+  if(d===today&&rtDue())out.push({k:'rt',t:'Routine?'});
   return out;
 }
 let remOpen=false;
@@ -1591,6 +1608,7 @@ $('remBar').addEventListener('click',ev=>{
   if(r==='food'){toTab('log');setTimeout(()=>goTo(document.querySelector('#sheet')),60);return}
   if(r==='mtime'||r==='mfin'){const m=+b.dataset.m;toTab('log');openOnly(m);build();totals();setTimeout(()=>goTo(document.querySelector(r==='mfin'?`tbody[data-m="${m}"] .mtl[data-w=mf]`:`tbody[data-m="${m}"] .mtr td`)),60);return}
   if(r==='medy'){leaveInput();$('date').value=prev($('date').value);render();toTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
+  if(r==='rt'){toTab('diary');$('rtCard').open=true;setTimeout(()=>goTo($('rtCard')),60);return}
   if(r==='med'){toTab('diary');const c=$('medCard');if(c)c.open=true;setTimeout(()=>goTo(c),60);return}
   if(r==='weight'){toTab('diary');setTimeout(()=>{goTo($('wtCard'));try{$('wIn').focus({preventScroll:true})}catch(e){}},60);return}
   toTab('diary');setTimeout(()=>goTo($('bmCard')),60);
@@ -1774,6 +1792,7 @@ function buildExport(n){
     const bm=db.bm[d];if(bm)bits.push('BM '+(bm.y?'yes':bm.n?'no':'')+(bm.t?' ('+bm.t+')':''));
     if(bits.length)L.push('  '+bits.join(' | '));
     const med=medFor(d);if(med.list.length)L.push('  Medications: '+med.list.map(x=>{const reg=medReg(x),tk=medTakenQ(d,x);return x.n+(x.d?' '+x.d:'')+(reg===0?' as needed':reg>1?' x'+reg+'/day':'')+(tk!==reg?(reg===0?' (taken '+tk+'x)':' (taken '+tk+' of '+reg+')'):'')}).join('; ')+(med.assumed?' (carried forward)':''));
+    {const a=rtActive(d),t=a.filter(x=>x.mode==='usual'&&!rtMark(d,x)).map(rtLab),k=a.filter(x=>x.mode==='usual'&&rtMark(d,x)).map(rtLab),o=a.filter(x=>x.mode==='tap'&&rtMark(d,x)).map(rtLab),c=rtChanges().filter(x=>x.d===d).map(x=>x.t);if(t.length||k.length||o.length||c.length)L.push('  Routine: '+[t.length&&'assumed as usual: '+t.join(', '),k.length&&'skipped: '+k.join(', '),o.length&&'done: '+o.join(', '),c.length&&'CHANGED: '+c.join('; ')].filter(Boolean).join(' | '))}
     if(db.notes[d])L.push('  Notes: '+String(db.notes[d]).replace(/\s+/g,' ').trim());
     const mt=db.mt[d]||{},mf=(db.mf||{})[d]||{},fe=db.feel[d]||{};
     MEALS.forEach((nm,m)=>{
@@ -1857,6 +1876,7 @@ function docBuild(n){
   if(R.medNow.length||R.medCh.length){const li=R.medNow.map(x=>x),ch=R.medCh.map(([d,t])=>f(d)+': '+t),ms=R.miss.map(([nm,c])=>nm+': '+c+' missed');
     sec('Medications','<p style="margin:2px 0"><b>Current</b></p><ul>'+li.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>'+(ch.length?'<p style="margin:6px 0 2px"><b>Changes in this period</b></p><ul>'+ch.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':'')+(ms.length?'<p style="margin:6px 0 2px"><b>Missed doses logged</b></p><ul>'+ms.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':''),
       ['Current:',...li.map(x=>'- '+x)].concat(ch.length?['Changes:',...ch.map(x=>'- '+x)]:[]).concat(ms.length?['Missed doses logged:',...ms.map(x=>'- '+x)]:[]))}
+  {const li=rtActive(R.to).filter(x=>x.mode==='usual').map(rtLab),ch=rtChanges().filter(c=>c.d>=R.from&&c.d<=R.to).map(c=>f(c.d)+': '+c.t);if(li.length||ch.length)sec('Supplements and habits','<ul>'+(li.length?'<li>'+e('Current (assumed daily unless marked skipped): '+li.join(', '))+'</li>':'')+ch.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>',(li.length?['Current (assumed daily unless marked skipped): '+li.join(', ')]:[]).concat(ch))}
   const ot=[R.sl!=null&&[fmtDur(Math.round(R.sl)),'sleep a night ('+R.slN+' nights)'],R.wat!=null&&[Math.round(R.wat)+' ml','fluids a day']].filter(Boolean);
   if(ot.length)sec('Sleep and fluids',kv(ot),ot.map(([v,l])=>v+' '+l));
   H.push('<p class="foot">Self-recorded in the Daily log app. Amounts are as eaten; calories come from food labels and databases. Symptom scores rate physical symptoms after each meal.</p>');
@@ -1940,11 +1960,11 @@ $('bkImport').onclick=()=>{
     Object.assign(db.m4,d.m4||{},db.m4);Object.keys(d.steps||{}).forEach(k=>{if(db.steps[k]==null)db.steps[k]=d.steps[k]});Object.keys(d.medTaken||{}).forEach(k=>{if(!db.medTaken[k])db.medTaken[k]=d.medTaken[k]});
     Object.keys(d.water||{}).forEach(k=>{if(!(db.water[k]||[]).length)db.water[k]=d.water[k]});
     (d.recipes||[]).forEach(r=>{if(!db.recipes.some(x=>x.n.toLowerCase()===r.n.toLowerCase()))db.recipes.push(r)});
-    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});Object.keys(d.mfBed||{}).forEach(k=>{if(!db.mfBed[k])db.mfBed[k]=d.mfBed[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
+    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});(d.rt||[]).forEach(x=>{if(!db.rt.some(y=>y.id===x.id||y.n.toLowerCase()===x.n.toLowerCase()))db.rt.push(x)});Object.keys(d.rtDay||{}).forEach(k=>{if(!db.rtDay[k])db.rtDay[k]=d.rtDay[k]});Object.keys(d.mfBed||{}).forEach(k=>{if(!db.mfBed[k])db.mfBed[k]=d.mfBed[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
     (d.foods||[]).forEach(f=>{if(!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
     (d.meals||[]).forEach(m=>{if(!db.meals.some(x=>x.n.toLowerCase()===m.n.toLowerCase()))db.meals.push(m)});
   }
-  db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
+  db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.rt=db.rt||[];db.rtDay=db.rtDay||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
 };
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -2091,6 +2111,77 @@ $('ghClean').onclick=async()=>{
   }catch(e){ghMsg('Could not reach the server.');ghLock=false;return}
   ghLock=false;await ghSync(ghDays(14));
 };
+/* Routine: supplements and habits that carry on by themselves. Only exceptions and changes are stored.
+   db.rt = [{id,n,mode:'usual'|'tap',hist:[{d,on,q}]}], db.rtDay[date][id] = skipped (usual) or done (tap) */
+let rtEdit=null,rtSug=null;
+const rtAt=(x,d)=>{let r=null;x.hist.forEach(h=>{if(h.d<=d&&(!r||h.d>=r.d))r=h});return r};
+const rtActive=d=>db.rt.map(x=>{const h=rtAt(x,d);return h&&h.on?{id:x.id,n:x.n,mode:x.mode,q:h.q||''}:null}).filter(Boolean);
+const rtMark=(d,x)=>!!((db.rtDay[d]||{})[x.id]);
+const rtLab=x=>x.n+(x.q?' '+x.q:'');
+function rtSetMark(d,id,v){const o=db.rtDay[d]=db.rtDay[d]||{};if(v)o[id]=1;else delete o[id];if(!Object.keys(o).length)delete db.rtDay[d]}
+function rtSetHist(x,d,on,q){x.hist=x.hist.filter(h=>h.d!==d);x.hist.push({d,on,q});x.hist.sort((a,b)=>a.d<b.d?-1:1);x.hist=x.hist.filter((h,i,a)=>i?h.on!==a[i-1].on||(h.on&&h.q!==a[i-1].q):h.on)}
+function rtChanges(){const o=[];db.rt.forEach(x=>{if(x.mode!=='usual')return;x.hist.forEach((h,i)=>{const p=x.hist[i-1];if(!p&&(!x.known||!h.on))return;o.push({d:h.d,id:x.id,t:!p?'started '+rtLab({n:x.n,q:h.q}):!h.on?'stopped '+x.n:!p.on?'restarted '+rtLab({n:x.n,q:h.q}):x.n+' '+(p.q||'(no amount)')+' \u2192 '+(h.q||'(no amount)')})})});return o.sort((a,b)=>a.d<b.d?-1:1)}
+const rtDays=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+function rtDue(){const t=iso(new Date());return rtActive(t).some(x=>x.mode==='usual')&&(!db.rtOk||rtDays(db.rtOk,t)>=7)}
+/* words to look for in the notes; generic lists, nothing personal */
+const RTW=[['Benfotiamine','benfotiamine?'],['Thiamine','thiamine?'],['L-theanine','l[- ]?theanine'],['Motility supplement','(?:gut )?motility (?:supplement|support|capsules?)'],['Probiotic','probiotics?'],['Digestive enzymes','digestive enzymes?'],['Iberogast','iberogast'],['Artichoke extract','artichoke'],['Peppermint oil','peppermint oil'],['Magnesium','magnesium'],['Vitamin D','vitamin d3?'],['Vitamin B12','(?:vitamin )?b-?12'],['Iron','iron (?:tablets?|supplements?|pills?)'],['Zinc','zinc'],['Omega-3','omega[- ]?3|fish oil'],['Multivitamin','multi-?vitamins?'],['Melatonin','melatonin'],['Ashwagandha','ashwagandha'],['CoQ10','co-?q-?10|ubiquinol'],['Alpha-lipoic acid','alpha[- ]lipoic(?: acid)?'],['NAC','n-?acetyl ?cysteine|\\bnac\\b'],['Curcumin','curcumin|turmeric'],['Creatine','creatine'],['Glycine','glycine'],['5-HTP','5-?htp'],['Extra salt','salt intake|more salt|extra salt'],
+ ['Vagus nerve device','nurosym|sensate|pulsetto|vagus(?: nerve)?|tvns'],['Meditation','meditat(?:e|ed|ing|ion)'],['Breathing exercises','breath ?work|breathing exercises?'],['Morning drink','(?:big |decent )?drink(?:ing)?(?: before eating| in (?:the )?morning)|morning hydration|electrolyte drink in (?:the )?morning'],['Sitting upright after meals','sit(?:ting)? up(?:right)?'],
+ ['Walk','walk(?:s|ed)?','tap'],['Time outside','(?:time )?outside','tap'],['Cold press','cold (?:press|pack|compress)','tap'],['Heat pack','heat pack|hot water bottle|wheat bag','tap'],['Stretching','stretch(?:ed|es|ing)?','tap'],['Yoga','yoga','tap'],['Exercise','work(?:ed)? ?out|gym','tap'],['Massage','massage','tap'],['Nap','naps?|napped','tap']];
+function rtFind(){
+  const have=new Set(db.rt.map(x=>x.n.toLowerCase())),ds=Object.keys(db.notes).filter(d=>db.notes[d]).sort(),out=[];
+  RTW.forEach(([n,w,mode])=>{if(have.has(n.toLowerCase()))return;const r={n,mode:mode||'usual',n0:0,days:[],skip:[],q:'',start:''},re=new RegExp('\\b(?:'+w+')\\b','gi');
+    ds.forEach(d=>{const t=String(db.notes[d]).replace(/\u2019/g,"'").replace(/\s+/g,' ');let m,seen=false,neg=false,pos=false;re.lastIndex=0;
+      while((m=re.exec(t))){seen=true;if(/^(?:nurosym|sensate|pulsetto)$/i.test(m[0]))r.n=m[0][0].toUpperCase()+m[0].slice(1).toLowerCase();const b=t.slice(0,m.index).split(/[,.;]|\bbut\b/).pop(),a=t.slice(re.lastIndex,re.lastIndex+22);
+        if(/\b(?:no|not|didn'?t|did not|without|skip(?:ped)?|missed|forgot)\b(?:\s+[\w']+){0,3}\s*$/i.test(b)){if(!/^\s*much/i.test(a))neg=true}else pos=true;
+        if(/\b(?:start(?:ed|ing)?|began|first)\b(?:\s+[\w']+){0,3}\s*$/i.test(b)&&!r.start)r.start=d;
+        const q=a.match(/^\s*(\d+\s?x)\b/i)||a.match(/^\s*(\d+(?:\.\d+)?\s?(?:mg|mcg|g|ml|iu|drops?))\b/i)||b.match(/(\d+(?:\.\d+)?\s?(?:mg|mcg|g|ml|iu|drops?))\s*(?:of\s*)?$/i);if(q)r.q=/x$/i.test(q[1])?q[1].replace(/\s/g,'')+' a day':q[1]}
+      if(!seen)return;r.n0++;if(!r.first)r.first=d;r.last=d;if(pos)r.days.push(d);else if(neg)r.skip.push(d)});
+    if(!r.n0||have.has(r.n.toLowerCase())||(r.mode==='tap'&&!r.days.length))return;r.from=r.start||r.first;r.pick=!!r.start||r.n0>=2;out.push(r)});
+  return out.sort((a,b)=>(a.mode===b.mode?0:a.mode==='usual'?-1:1)||b.pick-a.pick||b.n0-a.n0);
+}
+const rtD=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function renderRt(){
+  const c=$('rtCard');if(!c)return;const d=$('date').value,a=rtActive(d),us=a.filter(x=>x.mode==='usual'),sk=us.filter(x=>rtMark(d,x)),dn=a.filter(x=>x.mode==='tap'&&rtMark(d,x));
+  $('rtSum').textContent=!db.rt.length?'Set up':[us.length?(sk.length?'Skipped '+sk.map(x=>x.n).join(', '):us.length+' as usual'):'',dn.map(x=>x.n).join(', ')].filter(Boolean).join(' \u00b7 ')||'Nothing marked';
+  $('rtNote').textContent=db.rt.length?'Everything carries on by itself. Tap only what was different on this day.':'Supplements and habits that carry on by themselves until you change them. Start by finding them in your notes.';
+  $('rtAsk').innerHTML=d===iso(new Date())&&rtDue()?'<div class="rtask"><span>Is this list still right?</span><button type="button" data-ra="ok" class="primary">Yes</button></div>':'';
+  $('rtList').innerHTML=db.rt.map(x=>{const h=rtAt(x,d),on=!!(h&&h.on),mk=rtMark(d,x),ed=rtEdit===x.id,later=!h&&x.hist[0];
+    return `<div class="rtr${on?'':' off'}" data-id="${esc(x.id)}"><div class="rl"><div class="rn">${esc(x.n)}<small>${on?[h.q?esc(h.q):'',x.mode==='usual'?(x.known?'since ':'noted since ')+rtD(h.d):'tap on days you do it'].filter(Boolean).join(' \u00b7 '):later?'starts '+rtD(later.d):'stopped '+(h?rtD(h.d):'')}</small></div>${on?(x.mode==='usual'?`<button type="button" class="rtog${mk?' on':''}" data-ra="mark" aria-pressed="${mk}">${mk?'Skipped':'As usual'}</button>`:`<button type="button" class="rtog${mk?' on':''}" data-ra="mark" aria-pressed="${mk}">${mk?'\u2713 Done':'Not done'}</button>`):''}<button type="button" data-ra="edit" aria-expanded="${ed}" aria-label="Change ${esc(x.n)}">Change</button></div>`+
+      (ed?`<div class="rte"><input data-rf="n" value="${esc(x.n)}" maxlength="60" aria-label="Name"><input data-rf="q" value="${esc(on?h.q||'':'')}" maxlength="40" placeholder="Amount (optional)" aria-label="Amount"><select data-rf="mode" aria-label="How it works"><option value="usual"${x.mode==='usual'?' selected':''}>Usually yes</option><option value="tap"${x.mode==='tap'?' selected':''}>Only when I tap</option></select></div><p class="muted" style="font-size:13px;margin:8px 0 0">Amount changes, stopping and restarting apply from ${rtD(d)}, the day you have open.</p><div class="rte"><button type="button" class="primary" data-ra="save">Save</button><button type="button" data-ra="${on?'stop':'start'}">${on?'Stop':'Start again'} from ${rtD(d)}</button><button type="button" data-ra="del">Delete</button></div>`:'')+'</div>'}).join('');
+  $('rtFound').innerHTML=rtSug===null?'':!rtSug.length?'<p class="muted" style="margin:10px 0 0">Nothing new found in your notes.</p>':'<p style="margin:12px 0 6px"><b>Found in your notes</b><br><span class="muted" style="font-size:13px">Untick anything that isn\u2019t part of your routine. Items are left unticked if you mentioned them once and didn\u2019t say you\u2019d started.</span></p>'+rtSug.map((r,i)=>`<label class="rtf"><input type="checkbox" data-rs="${i}"${r.pick?' checked':''}><span>${esc(r.n)}${r.q?' \u00b7 '+esc(r.q):''}<small>${r.mode==='usual'?(r.start?'Started ':'First noted ')+rtD(r.from)+' \u00b7 in '+r.n0+' note'+(r.n0>1?'s':'')+(r.skip.length?' \u00b7 skipped '+r.skip.map(rtD).join(', '):''):'Only when you tap \u00b7 '+r.days.length+' past day'+(r.days.length>1?'s':'')+' marked from your notes'}</small></span></label>`).join('')+'<div class="row" style="margin-top:8px"><button type="button" class="primary" data-ra="addf">Add ticked</button><button type="button" data-ra="nof">Not now</button></div>';
+}
+const rtId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+$('rtScan').onclick=()=>{rtSug=rtFind();renderRt()};
+$('rtAdd').onclick=()=>{const n=(prompt('Supplement or habit name')||'').trim().slice(0,60);if(!n)return;const old=db.rt.find(x=>x.n.toLowerCase()===n.toLowerCase());if(old){rtEdit=old.id;renderRt();return}
+  const x={id:rtId(),n,mode:'usual',known:1,hist:[{d:$('date').value,on:true,q:''}]};db.rt.push(x);if(!db.rtOk)db.rtOk=iso(new Date());rtEdit=x.id;save();renderRt()};
+$('rtFound').addEventListener('change',ev=>{const i=ev.target.dataset.rs;if(i!==undefined)rtSug[+i].pick=ev.target.checked});
+$('rtCard').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-ra]');if(!b)return;const a=b.dataset.ra,d=$('date').value,row=b.closest('.rtr'),x=row&&db.rt.find(y=>y.id===row.dataset.id);
+  if(a==='ok')db.rtOk=iso(new Date());
+  else if(a==='nof'){rtSug=null;renderRt();return}
+  else if(a==='addf'){rtSug.filter(r=>r.pick).forEach(r=>{const y={id:rtId(),n:r.n,mode:r.mode,hist:[{d:r.from,on:true,q:r.q}]};if(r.start)y.known=1;db.rt.push(y);(r.mode==='tap'?r.days:r.skip).forEach(k=>rtSetMark(k,y.id,1))});rtSug=null;db.rtOk=iso(new Date())}
+  else if(!x)return;
+  else if(a==='mark')rtSetMark(d,x.id,!rtMark(d,x));
+  else if(a==='edit'){rtEdit=rtEdit===x.id?null:x.id;renderRt();return}
+  else if(a==='save'){const g=k=>row.querySelector('[data-rf='+k+']').value.trim(),h=rtAt(x,d),n=g('n'),mode=g('mode');if(n)x.n=n;
+    if(mode!==x.mode){x.mode=mode;Object.keys(db.rtDay).forEach(k=>rtSetMark(k,x.id,0))}
+    if(h&&h.on&&(h.q||'')!==g('q')){if(!h.q||h.d===d)h.q=g('q');else rtSetHist(x,d,true,g('q'))}rtEdit=null}
+  else if(a==='stop'){const h=rtAt(x,d);if(h&&h.d===d&&x.hist.length===1){h.on=false}else rtSetHist(x,d,false,'');rtEdit=null}
+  else if(a==='start'){const q=row.querySelector('[data-rf=q]').value.trim();if(x.hist.length===1&&(!x.hist[0].on||x.hist[0].d>d))x.hist=[{d,on:true,q:q||x.hist[0].q||''}];else rtSetHist(x,d,true,q);rtEdit=null}
+  else if(a==='del'){if(!confirm('Delete '+x.n+' and its history? To keep the history, use Stop instead.'))return;db.rt=db.rt.filter(y=>y!==x);Object.keys(db.rtDay).forEach(k=>rtSetMark(k,x.id,0));rtEdit=null}
+  save();renderRt();renderRem();
+});
+/* two weeks either side of each change */
+function renderRtCh(ds){
+  const el=$('chRt'),card=$('rtChCard');if(!el)return;const all=rtChanges(),cs=all.filter(c=>ds.includes(c.d)).reverse();card.hidden=!cs.length;if(!cs.length)return;
+  const add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return iso(x)},T=iso(new Date());let mc=[];try{mc=docData(120).medCh}catch(e){}
+  const st=(d,a,b)=>{const f=[],t=[];let n=0;for(let i=a;i<b;i++){const k=add(d,i);if(k>T)break;const v=Object.values(db.feel[k]||{}).map(Number).filter(z=>z>0);if(v.length){n++;f.push(...v)}MEALS.forEach((nm,m)=>{if(/snack/i.test(nm))return;const q=mealMin((db.mt[k]||{})[m],(db.mf[k]||{})[m]);if(q)t.push(q)})}const av=z=>z.reduce((x,y)=>x+y,0)/z.length;return{n,f:f.length?av(f):null,t:t.length>=3?av(t):null}};
+  el.innerHTML='<p class="muted" style="margin:0 0 6px;font-size:13px">Average of up to 14 days before and after each change. This can hint at an effect but can\u2019t prove one.</p>'+cs.map(c=>{const b=st(c.d,-14,0),a=st(c.d,0,14),near=all.filter(o=>o!==c&&Math.abs(rtDays(o.d,c.d))<14).map(o=>o.t).concat(mc.filter(o=>Math.abs(rtDays(o[0],c.d))<14).map(o=>o[1]));
+    const L=b.n>=3&&a.n>=3?'Symptom score '+b.f.toFixed(1)+' \u2192 '+a.f.toFixed(1)+' ('+b.n+' and '+a.n+' days)':'Not enough scored days yet to compare ('+b.n+' before, '+a.n+' after)';
+    return `<div class="rch2"><b>${rtD(c.d)}: ${esc(c.t)}</b><br>${L}${b.t&&a.t?'<br>Time to finish a meal '+fmtDur(Math.round(b.t))+' \u2192 '+fmtDur(Math.round(a.t)):''}${near.length?'<small>Hard to separate from: '+esc(near.join('; '))+'</small>':''}</div>`}).join('');
+}
+if(!db.rt.length&&Object.values(db.notes||{}).some(Boolean)&&!localStorage.getItem('dailylog.rtSeen')){rtSug=rtFind();if(rtSug.length)$('rtCard').open=true;else rtSug=null;try{localStorage.setItem('dailylog.rtSeen','1')}catch(e){}}
+renderRt();renderRem();
 /* Sleep and steps read back from Google Health */
 var ghPullBusy=false,ghPullAt=0,ghPullTried={};
 function ghPullCfg(){const c=ghGet();return c.url&&c.key?c:null}
