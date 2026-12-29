@@ -277,6 +277,7 @@ input,select,textarea,.ar td input.n,.tl select,.tl input,.fa input,.amtc input,
 .qr .chips .qa{width:auto;min-height:34px;padding:4px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:500;white-space:normal;text-align:left}
 .qr .chips .qa small{color:var(--muted);font-weight:400;margin-left:4px}
 .mtr td{padding:4px 16px 10px;text-align:left}.mtl{display:flex;gap:8px;align-items:center;margin-top:4px}.mtl .tsel{flex:1 1 auto;max-width:190px;margin-top:0}.mtl .tsel select{min-height:42px}
+.mtl[data-w=mf]{flex-wrap:wrap}.mtr .mtl .mbed[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}.bedn{font-size:13px;color:var(--muted);margin-top:6px}
 .mtr .mtl button{width:auto;min-height:34px;padding:4px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px}
 .ctr button.cr{display:grid;width:100%;background:transparent;border:0;border-radius:0;color:var(--ink);text-align:left;min-height:0;white-space:normal;padding:6px 0;font-size:13px;font-weight:400}
 .ctr .hint{font-size:12px;color:var(--muted);padding-top:4px}
@@ -460,7 +461,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 108 · keeps your place when you change day<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 109 · finish a meal at bedtime<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -617,7 +618,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
 const KEY='dailylog.v1',MEALS=['Meal 1','Meal 2','Meal 3','Meal 4','Snacks'],F=['k','p','c','f'],LBL={k:'kcal',p:'P g',c:'C g',f:'F g'};
 let db={goals:{k:2000},split:{p:30,f:25},days:{},weights:{},foods:[],meals:[],m4:{},water:{},waterGoal:2000,recipes:[],sleep:{},notes:{},feel:{},mt:{},bm:{},med:{},steps:{},medTaken:{}};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-db.mt=db.mt||{};db.mf=db.mf||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
+db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
 /* one-time-safe tidy: removes exact duplicate medication lines within a day and gives unit-less doses the unit used for the same medicine elsewhere */
 function medClean(){
   const norm=x=>String(x==null?'':x).trim().replace(/\s+/g,' '),parse=d=>{const m=norm(d).match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:m[1],u:m[2].trim()}:null};
@@ -709,7 +710,7 @@ function build(){
     h+=`<tr class="ar"><td colspan="6"><input class="n" readonly placeholder="+ Add food" aria-label="Add food to ${name}"></td></tr>`;
     h+=`<tr class="fl"><td colspan="6"><span class="tl2">Symptom score after ${name} (1\u201310, 10 = no symptoms)${/snack/i.test(name)?' \u00b7 optional':''}</span><div class="fbtns">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="fb${fe[m]===v?' on':''}" data-v="${v}" aria-pressed="${fe[m]===v}">${v}</button>`).join('')}</div></td></tr>`;
     h+=`<tr class="mtr"><td colspan="6"><span class="tl2">Started (optional)</span><div class="mtl" data-w="mt"><div class="tsel" data-mt="${mtm[m]||''}"><select data-p="h" aria-label="${name} start hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} start minutes">${mOpts}</select></div><button class="mnow">Now</button>${mtm[m]?'<button class="mclr">Clear</button>':''}</div>
-<span class="tl2">Finished (optional)${mealSpeed(d,m)?' \u00b7 '+mealSpeed(d,m):''}</span><div class="mtl" data-w="mf"><div class="tsel" data-mt="${mfm[m]||''}"><select data-p="h" aria-label="${name} finish hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} finish minutes">${mOpts}</select></div><button class="mnow">Now</button>${mfm[m]?'<button class="mclr">Clear</button>':''}</div></td></tr>`;
+<span class="tl2">Finished (optional)${mealSpeed(d,m)?' \u00b7 '+mealSpeed(d,m):''}</span><div class="mtl" data-w="mf"><div class="tsel" data-mt="${mfm[m]||''}"><select data-p="h" aria-label="${name} finish hour">${hOpts}</select><span>:</span><select data-p="m" aria-label="${name} finish minutes">${mOpts}</select></div><button class="mnow">Now</button><button class="mbed" aria-pressed="${isBed(d,m)}">Bedtime</button>${mfm[m]&&!isBed(d,m)?'<button class="mclr">Clear</button>':''}</div>${bedNote(d,m)}</td></tr>`;
     if(m===3)h+=`<tr class="tl"><td colspan="6"><div><button class="m4off">Remove Meal 4</button></div></td></tr>`;
     h+=`<tr class="dnrow"><td colspan="6"><div class="dnw"><button class="done">Done \u25b4</button>${items.length?`<button class="clx" aria-label="Clear all foods in ${name}" title="Clear all foods">\u2715</button>`:''}</div></td></tr></tbody>`;
   });
@@ -856,7 +857,16 @@ function copyFrom(m,btn){
   save();render();toast('Copied '+src.length+(src.length>1?' foods':' food')+(m===null?'':' to '+MEALS[m]));
 }
 const sheet=$('sheet');
-function setMT(m,v,w='mt'){const d=$('date').value,S=(db[w]=db[w]||{}),o=(S[d]=S[d]||{});if(v)o[m]=v;else delete o[m];if(!Object.keys(o).length)delete S[d];save();build();totals()}
+/* "Bedtime" finish: the meal's finish follows the bedtime of that night, which is stored on the next day's sleep */
+const isBed=(d,m)=>!!((db.mfBed||{})[d]||{})[m];
+function bedFor(d,m){const s=db.sleep[nextD(d)];if(!s||!s.bed)return{};const v=r5(s.bed),st=(db.mt[d]||{})[m],mi=st?mealMin(st,v):null;return st&&(!mi||mi>960)?{raw:s.bed,bad:1}:{raw:s.bed,v}}
+function bedFill(){let ch=false;Object.keys(db.mfBed||{}).forEach(d=>Object.keys(db.mfBed[d]).forEach(m=>{const v=bedFor(d,m).v,cur=(db.mf[d]||{})[m];
+  if(v&&cur!==v){(db.mf[d]=db.mf[d]||{})[m]=v;ch=true}else if(!v&&cur){delete db.mf[d][m];if(!Object.keys(db.mf[d]).length)delete db.mf[d];ch=true}}));return ch}
+function bedOff(d,m){const o=(db.mfBed||{})[d];if(!o)return;delete o[m];if(!Object.keys(o).length)delete db.mfBed[d]}
+function setBed(m){const d=$('date').value;if(isBed(d,m)){bedOff(d,m);setMT(m,'','mf');return}
+  if((db.mf[d]||{})[m])delete db.mf[d][m];(db.mfBed[d]=db.mfBed[d]||{})[m]=1;bedFill();save();build();totals();if(!bedFor(d,m).raw)try{ghPull(null,null,true)}catch(e){}}
+function bedNote(d,m){if(!isBed(d,m))return'';const b=bedFor(d,m);return'<div class="bedn">'+(b.bad?'Bedtime was '+b.raw+', which is before this meal started. Check the start time.':b.v?'From your bedtime ('+b.raw+')':d<prev(iso(new Date()))?'No bedtime found for this night. Set the time yourself, or check sleep in Diary.':'Waiting for your bedtime. It fills in once Google Health has your sleep.')+'</div>'}
+function setMT(m,v,w='mt'){const d=$('date').value;if(w==='mf')bedOff(d,m);const S=(db[w]=db[w]||{}),o=(S[d]=S[d]||{});if(v)o[m]=v;else delete o[m];if(!Object.keys(o).length)delete S[d];if(w==='mt')bedFill();save();build();totals()}
 const mealKcal=(d,m)=>(db.days[d]||[]).filter(e=>(e.m??0)===m).reduce((t,e)=>t+(+e.k||0),0);
 function mealSpeed(d,m){const st=(db.mt[d]||{})[m],fn=((db.mf||{})[d]||{})[m],min=mealMin(st,fn);if(!min)return '';const k=mealKcal(d,m);return 'took '+mealDur(st,fn)+(k?' \u00b7 '+Math.round(k/(min/60))+' kcal/h':'')}
 function mealMin(a,b){if(!a||!b)return null;const t=x=>{const[h,mi]=x.split(':').map(Number);return h*60+mi};let d=t(b)-t(a);if(d<0)d+=1440;return d}
@@ -869,6 +879,7 @@ sheet.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const tb=b.closest('tbody'),m=tb&&tb.dataset.m!==undefined?+tb.dataset.m:null,d=$('date').value;
   if(b.classList.contains('mnow')){const n=new Date(),mm=Math.round(n.getMinutes()/5)*5;n.setMinutes(mm);setMT(m,String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),b.closest('.mtl').dataset.w||'mt');return}
+  if(b.classList.contains('mbed')){setBed(m);return}
   if(b.classList.contains('mclr')){setMT(m,'',b.closest('.mtl').dataset.w||'mt');return}
   if(b.classList.contains('st')){if(ev.detail===0)stepIt(b);return}
   if(b.classList.contains('done')){openM.delete(m);build();totals();return}
@@ -1531,7 +1542,7 @@ function remMissing(){
   if(on('med')&&medFor(d).list.length&&!medLogged(d)&&late(20))out.push({k:'med',t:'Meds'});
   if(on('food')&&!list.length&&late(12))out.push({k:'food',t:'Log food'});
   {const st=db.mt[d]||{},fn=(db.mf||{})[d]||{},used=[...new Set(list.map(e=>e.m??0))].filter(m=>!/snack/i.test(MEALS[m])).sort((a,b)=>a-b);
-   const nf=on('fn')?used.filter(m=>st[m]&&!fn[m]):[];if(nf.length)out.unshift({k:'mfin',t:'Finish \u00b7 '+mealsTxt(nf),m:nf[0]});
+   const nf=on('fn')?used.filter(m=>st[m]&&!fn[m]&&!(isBed(d,m)&&!bedFor(d,m).bad&&d>=prev(today))):[];if(nf.length)out.unshift({k:'mfin',t:'Finish \u00b7 '+mealsTxt(nf),m:nf[0]});
    const nt=on('st')?used.filter(m=>!st[m]):[];if(nt.length)out.unshift({k:'mtime',t:'Start \u00b7 '+mealsTxt(nt),m:nt[0]})}
   const ms=on('fe')?[...new Set(list.map(e=>e.m??0))].sort((a,b)=>a-b).filter(m=>!fe[m]&&!/snack/i.test(MEALS[m])):[];
   if(ms.length)out.push({k:'feel',t:'Sx \u00b7 '+mealsTxt(ms),m:ms[0]});
@@ -1929,11 +1940,11 @@ $('bkImport').onclick=()=>{
     Object.assign(db.m4,d.m4||{},db.m4);Object.keys(d.steps||{}).forEach(k=>{if(db.steps[k]==null)db.steps[k]=d.steps[k]});Object.keys(d.medTaken||{}).forEach(k=>{if(!db.medTaken[k])db.medTaken[k]=d.medTaken[k]});
     Object.keys(d.water||{}).forEach(k=>{if(!(db.water[k]||[]).length)db.water[k]=d.water[k]});
     (d.recipes||[]).forEach(r=>{if(!db.recipes.some(x=>x.n.toLowerCase()===r.n.toLowerCase()))db.recipes.push(r)});
-    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
+    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});Object.keys(d.mfBed||{}).forEach(k=>{if(!db.mfBed[k])db.mfBed[k]=d.mfBed[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
     (d.foods||[]).forEach(f=>{if(!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
     (d.meals||[]).forEach(m=>{if(!db.meals.some(x=>x.n.toLowerCase()===m.n.toLowerCase()))db.meals.push(m)});
   }
-  db.mt=db.mt||{};db.mf=db.mf||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
+  db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
 };
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -2116,7 +2127,7 @@ async function ghPull(from,to,force){
     }
   }catch(e){err='Sleep and steps waiting: could not reach the server.'}
   try{if(err)localStorage.setItem('dailylog.ghPullErr',err);else localStorage.removeItem('dailylog.ghPullErr')}catch(e){}
-  ghPullBusy=false;if(changed)save();try{renderGhCard()}catch(e){}
+  ghPullBusy=false;{const bf=changed&&bedFill();if(changed)save();if(bf){const a=document.activeElement;if(!(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))){build();totals()}try{renderRem()}catch(e){}}}try{renderGhCard()}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ghPull()});
 $('gsRef').onclick=()=>{const m=$('ghPullMsg');m.textContent='Checking Google Health\u2026';m.hidden=false;ghPull(null,null,true)};
