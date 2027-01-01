@@ -315,6 +315,8 @@ body.kp-open{padding-bottom:var(--kp-h,0px)}body.kp-open #ea,body.kp-open #nf,bo
 .rtr .rck{flex:0 0 44px;width:44px;padding:0 14px 0 0;display:flex;align-items:center}.rck0{flex:0 0 44px}.rck i{width:26px;height:26px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;font:700 16px/1 system-ui;box-sizing:border-box}.rck.as i{background:var(--soft);color:var(--muted);border-color:transparent;box-shadow:inset 0 0 0 1px var(--line)}.rck.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rtr .rnb{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:4px 0;font-size:15px;font-weight:500;color:var(--ink)}.rnb span{min-width:0}.rnb small{display:block;color:var(--muted);font-size:13px;font-weight:400}.rnb b{color:var(--muted);font-weight:400;font-size:20px;padding:0 4px 0 10px;transition:transform .15s}.rnb[aria-expanded=true] b{transform:rotate(90deg)}.rtr.off .rnb{opacity:.6}.rtr .rte:last-child{margin-bottom:12px}.rtr .rl{display:flex;align-items:center;gap:8px}.rtr .rn{flex:1;min-width:0}.rtr .rn small{display:block;color:var(--muted);font-size:13px}.rtr button{min-height:40px;padding:4px 12px;font-size:14px}.rtr .rtog{min-width:92px;background:var(--soft);border:0}.rtr .rtog.on{background:var(--ink);color:var(--bg)}.rtr.off .rn{opacity:.65}
 .rte{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rte input,.rte select{flex:1 1 130px;min-width:0}.rtpk{display:flex;flex-wrap:wrap;gap:8px}.rtpk button{min-height:40px;padding:4px 14px;font-size:14px;background:var(--soft);border:0}
+.btw{display:flex;align-items:center;gap:8px;padding:4px 0}.card .btw label,.card .btl label{flex:1;margin:0;font-size:15px;color:var(--ink)}.card .btw input{flex:0 0 110px;width:110px;text-align:center}.btl{display:flex;align-items:center;gap:8px;margin-top:8px}.card .btl select{flex:0 1 190px;min-width:0}.btt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:8px}.btt b{font-size:24px;font-variant-numeric:tabular-nums}
+.btres{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:14px}.btres button{margin-top:8px}#btMore{margin-top:12px}#btMore>summary{color:var(--muted);font-size:14px;min-height:40px;display:flex;align-items:center;cursor:pointer}
 .card label.rtam{display:flex;gap:10px;align-items:center;margin:8px 0 0;font-size:14px;color:var(--ink)}.rtam input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0;padding:0}
 .card label.rtf{display:flex;gap:12px;align-items:flex-start;padding:9px 0;margin:0;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}.rtf input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:1px 0 0;padding:0}.rtf span{flex:1;min-width:0}.rtf small{display:block;color:var(--muted);font-size:13px}.rtask{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px}.rtask span{flex:1}
 .rch2{border-top:1px solid var(--line);padding:9px 0;font-size:14px}.rch2 small{color:var(--muted);font-size:13px;display:block}
@@ -326,14 +328,19 @@ body.kp-open{padding-bottom:var(--kp-h,0px)}body.kp-open #ea,body.kp-open #nf,bo
 #medNote button{min-height:30px;padding:3px 12px;font-size:13px;margin:6px 6px 0 0;border-radius:999px}
 #medCard>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-height:28px}
 #rtCard>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-height:28px}
+#btCard>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);min-height:28px}
 #medCard>summary::-webkit-details-marker{display:none}
 #rtCard>summary::-webkit-details-marker{display:none}
+#btCard>summary::-webkit-details-marker{display:none}
 #medCard>summary:after{content:"\25b8";font-size:12px;transition:transform .15s;margin-left:auto;flex:0 0 auto}#medCard[open]>summary:after{transform:rotate(90deg)}
 #rtCard>summary:after{content:"\25b8";font-size:12px;transition:transform .15s;margin-left:auto;flex:0 0 auto}#rtCard[open]>summary:after{transform:rotate(90deg)}
+#btCard>summary:after{content:"\25b8";font-size:12px;transition:transform .15s;margin-left:auto;flex:0 0 auto}#btCard[open]>summary:after{transform:rotate(90deg)}
 #medCard .medsum{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #rtCard .medsum{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#btCard .medsum{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #medCard[open]>summary .medsum{display:none}#medCard[open]>summary{margin-bottom:10px}
 #rtCard[open]>summary .medsum{display:none}#rtCard[open]>summary{margin-bottom:10px}
+#btCard[open]>summary .medsum{display:none}#btCard[open]>summary{margin-bottom:10px}
 .top .dn{flex:1 1 auto;min-width:0}.top .dn input{min-width:0;flex:1 1 auto}.top .dn button{flex:0 0 38px;width:38px;padding:0}
 #graphsBtn{flex:0 0 auto;width:auto;padding:0 18px;background:var(--soft);border:0;font-size:15px;font-weight:600}#graphsBtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #scanBtn{flex:0 0 auto;padding:0 12px}
@@ -403,6 +410,28 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
   <div data-tab="log">
     <div id="bkNudge" class="nudge" hidden><span id="bkNudgeT"></span><div><button id="bkNudgeGo" class="primary">Back up now</button><button id="bkNudgeLater">Later</button></div></div>
     <div id="remBar" class="remind" hidden></div>
+    <details class="card sl wc" id="btCard" aria-label="Bottle">
+      <summary><span class="medh">Bottle</span><span class="medsum" id="btSum"></span></summary>
+      <div class="btw"><label for="btS">Start of day</label><input id="btS" type="number" min="0" step="1" placeholder="weight"><span class="muted">g</span></div>
+      <div id="btOn" hidden>
+        <div class="btt"><b id="btTot">0</b><span class="muted" id="btExp"></span></div>
+        <div class="btl"><label for="btM">Sips go to</label><select id="btM"></select></div>
+        <div class="wbtns"><button type="button" class="wq btq" data-v="10">+10</button><button type="button" class="wq btq" data-v="25">+25</button><button type="button" class="wq btq" data-v="50">+50</button><span class="muted btu">ml</span><button type="button" id="btUndo" aria-label="Undo last sip" style="margin-left:auto">Undo</button></div>
+        <div class="wbtns"><div class="amtc"><button type="button" class="st" data-d="-5" aria-label="Decrease">&minus;</button><input class="wi" id="btV" type="number" min="0" step="1" placeholder="ml" aria-label="Sip amount"><button type="button" class="st" data-d="5" aria-label="Increase">+</button></div><button type="button" class="primary" id="btAdd">Add sip</button></div>
+        <p class="muted" id="btLog" style="margin:8px 0 0;font-size:13px"></p>
+        <div class="btw" style="margin-top:12px"><label for="btE">End of day</label><input id="btE" type="number" min="0" step="1" placeholder="weight"><span class="muted">g</span></div>
+        <div id="btRes" role="status"></div>
+        <details id="btMore"><summary>Top-ups and settings</summary>
+          <p class="muted" style="margin:6px 0;font-size:13px">If you refill the bottle, weigh it before and after.</p>
+          <div class="btw"><label for="btB">Before</label><input id="btB" type="number" min="0" step="1" placeholder="weight"><span class="muted">g</span></div>
+          <div class="btw"><label for="btA">After</label><input id="btA" type="number" min="0" step="1" placeholder="weight"><span class="muted">g</span></div>
+          <div class="row"><button type="button" id="btTop">Save top-up</button><button type="button" id="btTopU" hidden>Remove last top-up</button></div><p class="muted" id="btTops" style="margin:6px 0 0;font-size:13px"></p>
+          <div class="btl" style="margin-top:12px"><label for="btF">Drink</label><select id="btF"></select></div>
+          <div class="btw" id="btDRow"><label for="btD">100 ml weighs</label><input id="btD" type="number" min="0" step="any" placeholder="100"><span class="muted">g</span></div>
+          <p class="muted" id="btDNote" style="margin:4px 0 0;font-size:13px">To measure it: put a cup on the scale, zero it, pour in exactly 100 ml and read the weight.</p>
+        </details>
+      </div>
+    </details>
     <div class="wrap"><table id="sheet"></table></div>
     <div class="logfoot"><button id="copyAll">Copy yesterday's log</button></div>
     <section class="card wc" id="waterCard" aria-label="Water intake">
@@ -479,7 +508,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 114 · PHGG in Routine, from the food log<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 115 · bottle weighing and sips<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -637,7 +666,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
 const KEY='dailylog.v1',MEALS=['Meal 1','Meal 2','Meal 3','Meal 4','Snacks'],F=['k','p','c','f'],LBL={k:'kcal',p:'P g',c:'C g',f:'F g'};
 let db={goals:{k:2000},split:{p:30,f:25},days:{},weights:{},foods:[],meals:[],m4:{},water:{},waterGoal:2000,recipes:[],sleep:{},notes:{},feel:{},mt:{},bm:{},med:{},steps:{},medTaken:{}};
 try{const s=localStorage.getItem(KEY);if(s)db=Object.assign(db,JSON.parse(s))}catch(e){}
-db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.rt=db.rt||[];db.rtDay=db.rtDay||{};db.wAm=db.wAm||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
+db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.rt=db.rt||[];db.rtDay=db.rtDay||{};db.wAm=db.wAm||{};db.bt=db.bt||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};
 /* one-time-safe tidy: removes exact duplicate medication lines within a day and gives unit-less doses the unit used for the same medicine elsewhere */
 function medClean(){
   const norm=x=>String(x==null?'':x).trim().replace(/\s+/g,' '),parse=d=>{const m=norm(d).match(/^(\d+(?:\.\d+)?)\s*(.*)$/);return m?{n:m[1],u:m[2].trim()}:null};
@@ -739,7 +768,7 @@ function build(){
   renderRem();
 }
 function totals(){
-  const d=$('date').value,list=db.days[d]||[],g=goals(),t=sum(list);renderDash(t,g);
+  const d=$('date').value,list=db.days[d]||[],g=goals(),t=sum(list);renderDash(t,g);try{renderBt()}catch(e){}
   document.querySelectorAll('tbody[data-m]').forEach(tb=>{const s=sum(list.filter(e=>(e.m??0)===+tb.dataset.m));tb.querySelectorAll('[data-s]').forEach(c=>c.textContent=Math.round(s[c.dataset.s]))});
   F.forEach(f=>{
     document.querySelector(`[data-t="${f}"]`).textContent=Math.round(t[f]);
@@ -1314,7 +1343,7 @@ function renderWater(){
   $('wBar').style.width=Math.min(100,pc)+'%';$('wBar').parentElement.setAttribute('aria-valuenow',Math.min(100,pc));$('wGoalIn').value=goal;
 }
 function addWater(v){const d=$('date').value;(db.water[d]=db.water[d]||[]).push(v);{const h=new Date().getHours();if(d===iso(new Date())&&h>=4&&h<12)db.wAm[d]=db.water[d].length}save();renderWater();charts()}
-document.querySelectorAll('.wq').forEach(b=>b.onclick=()=>addWater(+b.dataset.w));
+document.querySelectorAll('#waterCard .wq').forEach(b=>b.onclick=()=>addWater(+b.dataset.w));
 $('wAdd').onclick=()=>{const v=num($('wIn2').value);if(v){addWater(v);$('wIn2').value=''}};
 $('wIn2').addEventListener('keydown',ev=>{if(ev.key==='Enter')$('wAdd').click()});
 $('wUndo').onclick=()=>{const a=db.water[$('date').value];if(a&&a.length){a.pop();{const d=$('date').value;if(db.wAm[d]>a.length){if(a.length)db.wAm[d]=a.length;else delete db.wAm[d]}}save();renderWater();charts()}};
@@ -1414,7 +1443,7 @@ $('todayD').onclick=()=>keepPlace(()=>{$('date').value=iso(new Date());render()}
 function renderSleep(){
   const d=$('date').value;
   if(document.activeElement!==$('noteTx'))$('noteTx').value=db.notes[d]||'';
-  renderRem();renderMeds();renderRt();try{renderGhCard()}catch(e){}const bm=db.bm[d]||{};$('bmY').checked=!!bm.y;$('bmN').checked=!!bm.n;if(document.activeElement!==$('bmTx'))$('bmTx').value=bm.t||'';
+  renderRem();renderMeds();renderRt();renderBt();try{renderGhCard()}catch(e){}const bm=db.bm[d]||{};$('bmY').checked=!!bm.y;$('bmN').checked=!!bm.n;if(document.activeElement!==$('bmTx'))$('bmTx').value=bm.t||'';
 }
 function setBM(ev){if(ev&&ev.target===$('bmY')&&$('bmY').checked)$('bmN').checked=false;if(ev&&ev.target===$('bmN')&&$('bmN').checked)$('bmY').checked=false;const d=$('date').value,y=$('bmY').checked,n=$('bmN').checked,t=$('bmTx').value.trim();if(!y&&!n&&!t)delete db.bm[d];else{db.bm[d]={t};if(y)db.bm[d].y=true;if(n)db.bm[d].n=true}save();renderWeek();renderRem()}
 $('bmY').addEventListener('change',setBM);$('bmN').addEventListener('change',setBM);$('bmTx').addEventListener('input',()=>{clearTimeout(bmT);bmT=setTimeout(()=>setBM(),300)});
@@ -1793,6 +1822,7 @@ function buildExport(n){
     if(db.steps[d])bits.push('Steps '+db.steps[d]);
     {const a=awakeMin(d);if(a&&list.length&&d!==iso(new Date()))bits.push('Awake '+fmtDur(a)+', '+(tot.k/a).toFixed(2)+' kcal per waking min')}
     const w=waterTotal(d);if(w)bits.push('Water '+Math.round(w)+' ml');
+    {const o=btCalc(d);if(o.used>=0)bits.push('Bottle '+Math.round(o.used)+' '+o.u+' by weight vs '+Math.round(o.log)+' '+o.u+' logged')}
     const bm=db.bm[d];if(bm)bits.push('BM '+(bm.y?'yes':bm.n?'no':'')+(bm.t?' ('+bm.t+')':''));
     if(bits.length)L.push('  '+bits.join(' | '));
     const med=medFor(d);if(med.list.length)L.push('  Medications: '+med.list.map(x=>{const reg=medReg(x),tk=medTakenQ(d,x);return x.n+(x.d?' '+x.d:'')+(reg===0?' as needed':reg>1?' x'+reg+'/day':'')+(tk!==reg?(reg===0?' (taken '+tk+'x)':' (taken '+tk+' of '+reg+')'):'')}).join('; ')+(med.assumed?' (carried forward)':''));
@@ -1964,11 +1994,11 @@ $('bkImport').onclick=()=>{
     Object.assign(db.m4,d.m4||{},db.m4);Object.keys(d.steps||{}).forEach(k=>{if(db.steps[k]==null)db.steps[k]=d.steps[k]});Object.keys(d.medTaken||{}).forEach(k=>{if(!db.medTaken[k])db.medTaken[k]=d.medTaken[k]});
     Object.keys(d.water||{}).forEach(k=>{if(!(db.water[k]||[]).length)db.water[k]=d.water[k]});
     (d.recipes||[]).forEach(r=>{if(!db.recipes.some(x=>x.n.toLowerCase()===r.n.toLowerCase()))db.recipes.push(r)});
-    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});(d.rt||[]).forEach(x=>{if(!db.rt.some(y=>y.id===x.id||y.n.toLowerCase()===x.n.toLowerCase()))db.rt.push(x)});Object.keys(d.wAm||{}).forEach(k=>{if(!db.wAm[k])db.wAm[k]=d.wAm[k]});Object.keys(d.rtDay||{}).forEach(k=>{if(!db.rtDay[k])db.rtDay[k]=d.rtDay[k]});Object.keys(d.mfBed||{}).forEach(k=>{if(!db.mfBed[k])db.mfBed[k]=d.mfBed[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
+    Object.keys(d.sleep||{}).forEach(k=>{if(!db.sleep[k])db.sleep[k]=d.sleep[k]});Object.keys(d.notes||{}).forEach(k=>{if(!db.notes[k])db.notes[k]=d.notes[k]});Object.keys(d.feel||{}).forEach(k=>{if(!db.feel[k])db.feel[k]=d.feel[k]});Object.keys(d.mt||{}).forEach(k=>{if(!db.mt[k])db.mt[k]=d.mt[k]});Object.keys(d.mf||{}).forEach(k=>{if(!db.mf[k])db.mf[k]=d.mf[k]});(d.rt||[]).forEach(x=>{if(!db.rt.some(y=>y.id===x.id||y.n.toLowerCase()===x.n.toLowerCase()))db.rt.push(x)});Object.keys(d.bt||{}).forEach(k=>{if(!db.bt[k])db.bt[k]=d.bt[k]});if(d.btF&&!db.btF)db.btF=d.btF;if(d.btD&&!db.btD)db.btD=d.btD;Object.keys(d.wAm||{}).forEach(k=>{if(!db.wAm[k])db.wAm[k]=d.wAm[k]});Object.keys(d.rtDay||{}).forEach(k=>{if(!db.rtDay[k])db.rtDay[k]=d.rtDay[k]});Object.keys(d.mfBed||{}).forEach(k=>{if(!db.mfBed[k])db.mfBed[k]=d.mfBed[k]});Object.keys(d.medOk||{}).forEach(k=>{if(!db.medOk[k])db.medOk[k]=d.medOk[k]});Object.keys(d.bm||{}).forEach(k=>{if(!db.bm[k])db.bm[k]=d.bm[k]});Object.keys(d.med||{}).forEach(k=>{if(!db.med[k])db.med[k]=d.med[k]});
     (d.foods||[]).forEach(f=>{if(!db.foods.some(x=>x.n.toLowerCase()===f.n.toLowerCase()))db.foods.push(f)});
     (d.meals||[]).forEach(m=>{if(!db.meals.some(x=>x.n.toLowerCase()===m.n.toLowerCase()))db.meals.push(m)});
   }
-  db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.rt=db.rt||[];db.rtDay=db.rtDay||{};db.wAm=db.wAm||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
+  db.mt=db.mt||{};db.mf=db.mf||{};db.mfBed=db.mfBed||{};db.rt=db.rt||[];db.rtDay=db.rtDay||{};db.wAm=db.wAm||{};db.bt=db.bt||{};db.medOk=db.medOk||{};db.bm=db.bm||{};db.med=db.med||{};db.steps=db.steps||{};db.medTaken=db.medTaken||{};migrateMeals();save();render();lastBk();bkMsg('Backup imported.'+(window.__medMsg?' '+window.__medMsg:''));window.__medMsg='';
 };
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
@@ -2115,6 +2145,67 @@ $('ghClean').onclick=async()=>{
   }catch(e){ghMsg('Could not reach the server.');ghLock=false;return}
   ghLock=false;await ghSync(ghDays(14));
 };
+/* Bottle: weigh at the start, log sips (they go into the meal as that drink), weigh at the end and compare.
+   db.bt[date]={s:start g, e:end g, r:[[before,after]], p:[{v,m,t}]}, db.btF = drink name, db.btD = grams per 100 ml */
+var btPick={};
+const btIs=(e,n)=>String(e.n).trim().toLowerCase()===n.toLowerCase()||baseName(e.n).toLowerCase()===n.toLowerCase();
+function btFood(){
+  if(db.btF){const f=db.foods.find(x=>x.n===db.btF);if(f)return f}
+  const c={};Object.keys(db.days).sort().slice(-30).forEach(d=>db.days[d].forEach(e=>{const k=baseName(e.n).toLowerCase();c[k]=(c[k]||0)+1}));
+  return db.foods.filter(x=>fref(x).u==='ml').sort((a,b)=>(c[baseName(b.n).toLowerCase()]||0)-(c[baseName(a.n).toLowerCase()]||0))[0]||null}
+const btUnit=f=>f?fref(f).u:'ml';
+const btDen=f=>btUnit(f)==='g'?1:(db.btD>0?db.btD:100)/100;
+const btAmt=(e,u)=>{if(e.a)return(e.ru||'')===u?+e.a:0;const q=parseAmt(e);return(q.ru||'')===u?+q.a||0:0};
+const btLogged=(d,f)=>f?(db.days[d]||[]).filter(e=>btIs(e,f.n)||btIs(e,baseName(f.n))).reduce((a,e)=>a+btAmt(e,btUnit(f)),0):0;
+function btCalc(d){const b=db.bt[d]||{},f=btFood(),den=btDen(f),add=(b.r||[]).reduce((a,r)=>a+r[1]-r[0],0),log=btLogged(d,f),o={b,f,u:btUnit(f),den,log,sip:(b.p||[]).reduce((a,x)=>a+x.v,0)};
+  if(b.s>0){o.exp=b.s+add-log*den;if(b.e>0){o.used=(b.s+add-b.e)/den;o.diff=Math.round(o.used-log);o.tol=Math.max(10,o.used*.03)}}return o}
+function btMeal(d){const s=db.mt[d]||{},f=db.mf[d]||{},l=db.days[d]||[],pk=btPick[d],sn=m=>/snack/i.test(MEALS[m]);
+  if(pk!==undefined&&(sn(pk)||!f[pk]))return pk;
+  const M=MEALS.map((n,m)=>m).filter(m=>!sn(m)&&(m<3||showM4(d))),used=M.filter(m=>s[m]||l.some(e=>e.m===m)),cur=used[used.length-1];
+  if(cur===undefined)return M[0];return f[cur]?M.find(m=>m>cur)??cur:cur}   /* stays with the latest meal until it is finished */
+/* where a correction goes: the last meal with this drink, or for taking off, the largest entry */
+function btFixM(d,f,df){const u=btUnit(f),l=(db.days[d]||[]).filter(e=>(btIs(e,f.n)||btIs(e,baseName(f.n)))&&btAmt(e,u)>0);if(!l.length)return df>0?btMeal(d):null;
+  if(df>0){const ms=l.map(e=>e.m).filter(m=>!/snack/i.test(MEALS[m]));return ms.length?Math.max(...ms):l[0].m}const e=l.sort((a,b)=>btAmt(b,u)-btAmt(a,u))[0];return btAmt(e,u)>=-df?e.m:null}
+function btPut(d,f,m,v){ /* add (or take off) v of the drink in a meal */
+  const l=db.days[d]||(db.days[d]=[]),u=btUnit(f),e=l.find(x=>x.m===m&&(btIs(x,f.n)||btIs(x,baseName(f.n)))&&btAmt(x,u)>0);
+  if(e){const a=btAmt(e,u);if(!e.pu||!e.a){e.pu=mkPU(e,a);e.ru=u}const n=Math.round((a+v)*10)/10;if(n>0)applyAmt(e,n);else l.splice(l.indexOf(e),1);return true}
+  if(v>0){addScaled(f,m,v);return true}return false}
+function btRec(d){return db.bt[d]=db.bt[d]||{}}
+function btClean(d){const b=db.bt[d];if(b&&!b.s&&!b.e&&!(b.p||[]).length&&!(b.r||[]).length)delete db.bt[d]}
+function btSip(v,fix){const d=$('date').value,f=btFood();v=Math.round(v*10)/10;if(!v){toast('Enter an amount');return}if(!f){toast('Save your drink as a food in ml first');return}
+  const m=fix?btFixM(d,f,v):btMeal(d);if(m===null||!btPut(d,f,m,v)){toast('Nothing to take off');return}
+  const n=new Date(),x={v,m,t:fix?'check':d===iso(n)||d===prev(iso(n))?String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'):''};(btRec(d).p=btRec(d).p||[]).push(x);
+  save();render();toast((v>0?'Added ':'Took off ')+Math.abs(v)+' '+btUnit(f)+(v>0?' to ':' from ')+MEALS[m],()=>btUndo(d,x))}
+function btUndo(d,x){const b=db.bt[d],f=btFood();if(!b||!b.p||!b.p.length)return;x=x||b.p[b.p.length-1];const i=b.p.indexOf(x);if(i<0)return;b.p.splice(i,1);if(f)btPut(d,f,x.m,-x.v);btClean(d);save();render()}
+function renderBt(){
+  const d=$('date').value,o=btCalc(d),b=o.b,u=o.u,R=Math.round,set=(id,v)=>{const el=$(id);if(document.activeElement!==el)el.value=v||''};
+  set('btS',b.s);set('btE',b.e);set('btD',db.btD);$('btOn').hidden=!(b.s>0);
+  $('btSum').textContent=!o.f?'Needs a drink saved in ml':!(b.s>0)?'Not weighed yet':R(o.log)+' '+u+(o.used!==undefined?(o.used<0?' \u00b7 check weights':Math.abs(o.diff)<=o.tol?' \u00b7 matches':' \u00b7 '+Math.abs(o.diff)+' '+u+' off'):'');
+  document.querySelectorAll('#btCard .btu').forEach(x=>x.textContent=u);
+  const mo=MEALS.map((n,m)=>m===3&&!showM4(d)?'':`<option value="${m}">${n}</option>`).join('');if($('btM').innerHTML!==mo)$('btM').innerHTML=mo;$('btM').value=btMeal(d);
+  const fo=db.foods.filter(x=>['ml','g'].includes(fref(x).u)).map(x=>x.n).sort().map(n=>`<option>${esc(n)}</option>`).join('');if(document.activeElement!==$('btF')){$('btF').innerHTML=fo;if(o.f)$('btF').value=o.f.n}
+  $('btDRow').hidden=$('btDNote').hidden=u==='g';
+  $('btTot').textContent=R(o.log)+' '+u;$('btExp').textContent=o.exp!==undefined&&o.exp>0?'bottle should weigh about '+R(o.exp)+' g':'';
+  const p=b.p||[],ot=o.log-o.sip;$('btLog').textContent=(p.length?p.slice(-8).map(x=>(x.t?x.t+' ':'')+(x.v>0?'+':'\u2212')+Math.abs(x.v)).join(' \u00b7 ')+(p.length>8?' (last 8 of '+p.length+')':''):'No sips yet')+(Math.abs(ot)>=1?'. '+(ot>0?'Includes '+R(ot)+' '+u+' logged without a sip.':'The meal entries were lowered by '+R(-ot)+' '+u+' after sips were added.'):'');$('btUndo').hidden=!p.length;
+  const r=b.r||[];$('btTops').textContent=r.length?'Top-ups: '+r.map(x=>'+'+R(x[1]-x[0])+' g').join(', '):'';$('btTopU').hidden=!r.length;
+  let h='';if(o.used!==undefined){
+    if(o.used<0)h='The bottle is heavier than it should be. If you refilled it, add the top-up below.';
+    else{const k='By weight: <b>'+R(o.used)+' '+u+'</b>. Logged: <b>'+R(o.log)+' '+u+'</b>.<br>',a=Math.abs(o.diff),fm=btFixM(d,o.f,o.diff),nm=MEALS[fm];
+      h=k+(a<=o.tol?'\u2713 They match'+(a?' (within '+a+' '+u+')':'')+'.':o.diff>0?a+' '+u+' went from the bottle that isn\u2019t logged.<br><button type="button" data-bf="'+o.diff+'">Add '+a+' '+u+' to '+nm+'</button>':a+' '+u+' more is logged than left the bottle.'+(fm!==null?'<br><button type="button" data-bf="'+o.diff+'">Take '+a+' '+u+' off '+nm+'</button>':''));
+      if(a>o.tol&&u==='ml'&&!(db.btD>0))h+='<br><span class="muted">I\u2019m assuming 1 ml weighs 1 g. Thicker drinks weigh more, so set what 100 ml weighs in settings below before correcting anything.</span>'}}
+  const nh=h?'<div class="btres">'+h+'</div>':'';if($('btRes').innerHTML!==nh)$('btRes').innerHTML=nh;
+}
+[['btS','s'],['btE','e']].forEach(([id,k])=>$(id).addEventListener('change',()=>{const d=$('date').value,v=num($(id).value),first=k==='s'&&!(db.bt[d]||{}).s&&v;if(v)btRec(d)[k]=v;else if(db.bt[d]){delete db.bt[d][k];btClean(d)}save();renderBt()}));
+$('btD').addEventListener('change',()=>{const v=num($('btD').value);if(v&&(v<50||v>200)){toast('That looks off. 100 ml usually weighs 95 to 130 g.');renderBt();return}if(v)db.btD=v;else delete db.btD;save();renderBt()});
+$('btF').addEventListener('change',()=>{db.btF=$('btF').value;delete db.btD;save();renderBt()});
+$('btM').addEventListener('change',()=>{btPick[$('date').value]=+$('btM').value;renderBt()});
+document.querySelectorAll('.btq').forEach(b=>b.onclick=()=>btSip(+b.dataset.v));
+$('btAdd').onclick=()=>{const v=num($('btV').value);if(!v){toast('Enter an amount');return}$('btV').value='';btSip(v)};
+$('btUndo').onclick=()=>btUndo($('date').value);
+$('btTop').onclick=()=>{const a=num($('btA').value),b=num($('btB').value);if(!(b>0&&a>b)){toast('Enter both weights, with After heavier');return}const r=btRec($('date').value);(r.r=r.r||[]).push([b,a]);$('btA').value=$('btB').value='';save();renderBt();toast('Top-up saved')};
+$('btTopU').onclick=()=>{const d=$('date').value,b=db.bt[d];if(b&&b.r){b.r.pop();btClean(d);save();renderBt()}};
+$('btRes').addEventListener('click',ev=>{const b=ev.target.closest('button[data-bf]');if(b)btSip(+b.dataset.bf,true)});
+$('btCard').addEventListener('click',ev=>{const b=ev.target.closest('button.st');if(b&&ev.detail===0)stepIt(b)});
 /* Routine: supplements and habits that carry on by themselves. Only exceptions and changes are stored.
    db.rt = [{id,n,mode:'usual'|'tap',hist:[{d,on,q}]}], db.rtDay[date][id] = skipped (usual) or done (tap) */
 var rtEdit=null,rtSug=null;
