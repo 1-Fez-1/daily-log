@@ -479,7 +479,7 @@ body.kp-open input[data-fresh="1"]:focus{background:color-mix(in srgb,var(--ink)
       <textarea id="bk" rows="3" style="width:100%;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Backup text appears here after Export. To restore, choose a file or paste backup text, then press Import." aria-label="Backup text"></textarea>
       <p class="muted" id="bkMsg" role="status" style="margin:6px 0 0"></p>
     </details>
-    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 113 · routine as checkboxes<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
+    <p class="muted" style="font-size:13px;text-align:center;margin:14px 0">Version 114 · PHGG in Routine, from the food log<br><a href="backup-v105/" style="color:inherit">Open the old layout (version 105)</a></p>
   </div>
 
   <div data-tab="graphs">
@@ -1796,7 +1796,7 @@ function buildExport(n){
     const bm=db.bm[d];if(bm)bits.push('BM '+(bm.y?'yes':bm.n?'no':'')+(bm.t?' ('+bm.t+')':''));
     if(bits.length)L.push('  '+bits.join(' | '));
     const med=medFor(d);if(med.list.length)L.push('  Medications: '+med.list.map(x=>{const reg=medReg(x),tk=medTakenQ(d,x);return x.n+(x.d?' '+x.d:'')+(reg===0?' as needed':reg>1?' x'+reg+'/day':'')+(tk!==reg?(reg===0?' (taken '+tk+'x)':' (taken '+tk+' of '+reg+')'):'')}).join('; ')+(med.assumed?' (carried forward)':''));
-    {const a=rtActive(d),t=a.filter(x=>x.mode==='usual'&&!rtMark(d,x)&&!rtWait(d,x)).map(x=>rtLab(x)+(rtSure(d,x)?x.food&&rtHas(d,x)?' (from food log)':' (confirmed)':'')),k=a.filter(x=>x.mode==='usual'&&rtMark(d,x)).map(rtLab),o=a.filter(x=>x.mode==='tap'&&rtMark(d,x)).map(rtLab),c=rtChanges().filter(x=>x.d===d).map(x=>x.t);if(t.length||k.length||o.length||c.length)L.push('  Routine: '+[t.length&&'as usual, assumed unless noted: '+t.join(', '),rtActive(d).filter(x=>rtWait(d,x)).length&&'not yet: '+rtActive(d).filter(x=>rtWait(d,x)).map(rtLab).join(', '),k.length&&'skipped: '+k.join(', '),o.length&&'done: '+o.join(', '),c.length&&'CHANGED: '+c.join('; ')].filter(Boolean).join(' | '))}
+    {const a=rtActive(d),t=a.filter(x=>x.mode==='usual'&&!rtMark(d,x)&&!rtWait(d,x)).map(x=>rtLab(x)+(rtSure(d,x)?x.food&&rtHas(d,x)?(rtAmt(d,x)?' '+rtAmt(d,x):'')+' (from food log)':' (confirmed)':'')),k=a.filter(x=>x.mode==='usual'&&rtMark(d,x)).map(rtLab),o=a.filter(x=>x.mode==='tap'&&rtMark(d,x)).map(rtLab),c=rtChanges().filter(x=>x.d===d).map(x=>x.t);if(t.length||k.length||o.length||c.length)L.push('  Routine: '+[t.length&&'as usual, assumed unless noted: '+t.join(', '),rtActive(d).filter(x=>rtWait(d,x)).length&&'not yet: '+rtActive(d).filter(x=>rtWait(d,x)).map(rtLab).join(', '),k.length&&'skipped: '+k.join(', '),o.length&&'done: '+o.join(', '),c.length&&'CHANGED: '+c.join('; ')].filter(Boolean).join(' | '))}
     if(db.notes[d])L.push('  Notes: '+String(db.notes[d]).replace(/\s+/g,' ').trim());
     const mt=db.mt[d]||{},mf=(db.mf||{})[d]||{},fe=db.feel[d]||{};
     MEALS.forEach((nm,m)=>{
@@ -2123,6 +2123,9 @@ const rtActive=d=>db.rt.map(x=>{const h=rtAt(x,d);return h&&h.on?{id:x.id,n:x.n,
 /* an item can follow foods: any of x.food (comma separated) logged that day = done; x.am also counts water added before noon.
    A tap overrides it for the day (1 = marked, 2 = not marked) */
 const rtHas=(d,x)=>{const f=x.food.toLowerCase().split(',').map(t=>t.trim()).filter(Boolean);return (db.days[d]||[]).some(e=>f.some(t=>String(e.n).toLowerCase().includes(t)))||!!(x.am&&db.wAm[d])};
+/* amount of a followed food logged that day, when it is one food in one unit */
+function rtAmt(d,x){if(!x.food||x.food.includes(','))return'';const f=x.food.toLowerCase(),l=(db.days[d]||[]).filter(e=>String(e.n).toLowerCase().includes(f)),u=new Set(l.map(e=>e.ru||''));
+  if(!l.length||u.size!==1||!/^(g|mg|ml)$/.test([...u][0]))return'';const t=l.reduce((a,e)=>a+(+e.a||0),0);return t?+t.toFixed(1)+' '+[...u][0]:''}
 const rtAuto=(d,x)=>x.mode==='tap'?rtHas(d,x):!rtHas(d,x)&&d<iso(new Date());
 const rtMark=(d,x)=>{const o=(db.rtDay[d]||{})[x.id];return o===1?true:!x.food?false:o===2?false:rtAuto(d,x)};
 const rtWait=(d,x)=>!!x.food&&x.mode==='usual'&&d>=iso(new Date())&&!rtHas(d,x)&&!(db.rtDay[d]||{})[x.id];
@@ -2160,7 +2163,7 @@ function renderRt(){
   $('rtNote').textContent=db.rt.length?'Grey ticks are assumed. Untick what you missed, tick what you did, or tap a name to change it.':'Supplements and habits that carry on by themselves until you change them. Start by finding them in your notes.';
   $('rtAsk').innerHTML=d===iso(new Date())&&rtDue()?'<div class="rtask"><span>Is this list still right?</span><button type="button" data-ra="ok" class="primary">Yes</button></div>':'';
   $('rtList').innerHTML=db.rt.map(x=>{const h=rtAt(x,d),on=!!(h&&h.on),ed=rtEdit===x.id,later=!h&&x.hist[0],ck=on&&rtTick(d,x),as=ck&&!rtSure(d,x),wt=on&&rtWait(d,x);
-    const sub=on?[h.q?esc(h.q):'',x.mode==='usual'?(ck?(as?'assumed':x.food&&rtHas(d,x)?'from your log':'ticked by you'):wt?'not yet':'skipped'):''].filter(Boolean).join(' \u00b7 '):later?'starts '+rtD(later.d):'stopped '+(h?rtD(h.d):'');
+    const sub=on?[h.q?esc(h.q):rtAmt(d,x),x.mode==='usual'?(ck?(as?'assumed':x.food&&rtHas(d,x)?'from your log':'ticked by you'):wt?'not yet':'skipped'):''].filter(Boolean).join(' \u00b7 '):later?'starts '+rtD(later.d):'stopped '+(h?rtD(h.d):'');
     return `<div class="rtr${on?'':' off'}" data-id="${esc(x.id)}"><div class="rl">${on?`<button type="button" role="checkbox" class="rck${ck?as?' as':' on':''}" data-ra="mark" aria-checked="${ck}" aria-label="${esc(x.n)}${as?', assumed':''}"><i>${ck?'\u2713':''}</i></button>`:'<span class="rck0"></span>'}<button type="button" class="rnb" data-ra="edit" aria-expanded="${ed}" aria-label="Edit ${esc(x.n)}"><span>${esc(x.n)}${sub?`<small>${sub}</small>`:''}</span><b>\u203a</b></button></div>`+
       (ed?`<p class="muted" style="font-size:13px;margin:4px 0 0">${[on&&x.mode==='usual'?(x.known?'Since ':'Noted since ')+rtD(h.d):'',x.food?'Follows '+esc(x.food)+(x.am?' and morning water':''):''].filter(Boolean).join(' \u00b7 ')}</p>`:'')+
       (ed?`<div class="rte"><input data-rf="n" value="${esc(x.n)}" maxlength="60" aria-label="Name"><input data-rf="q" value="${esc(on?h.q||'':'')}" maxlength="40" placeholder="Amount (optional)" aria-label="Amount"><select data-rf="mode" aria-label="How it works"><option value="usual"${x.mode==='usual'?' selected':''}>Usually yes</option><option value="tap"${x.mode==='tap'?' selected':''}>Only when I tap</option></select><input data-rf="food" list="foodlist" value="${esc(x.food||'')}" maxlength="80" placeholder="Follow foods in my log (optional)" aria-label="Follow foods in my log, separated by commas" style="flex-basis:100%"></div><label class="rtam"><input type="checkbox" data-rf="am"${x.am?' checked':''}><span>Water added before noon counts too (needs a food above)</span></label><p class="muted" style="font-size:13px;margin:8px 0 0">Amount changes, stopping and restarting apply from ${rtD(d)}, the day you have open.</p><div class="rte"><button type="button" class="primary" data-ra="save">Save</button><button type="button" data-ra="${on?'stop':'start'}">${on?'Stop':'Start again'} from ${rtD(d)}</button><button type="button" data-ra="del">Delete</button></div>`:'')+'</div>'}).join('');
@@ -2209,6 +2212,9 @@ if(!db.rt.length&&Object.values(db.notes||{}).some(Boolean)&&!localStorage.getIt
 /* one-off: "2x a day" was read from a single note; the usual is once a day. A correction, so it leaves no change in the history */
 if(!db.rtFix1){db.rt.forEach(x=>{if(/^(?:nurosym|vagus nerve device)$/i.test(x.n)&&x.hist.some(h=>h.q==='2x a day')){x.hist.forEach(h=>{if(h.on&&h.q==='2x a day')h.q='once a day'});x.hist=x.hist.filter((h,i,a)=>!i||h.on!==a[i-1].on||(h.on&&h.q!==a[i-1].q))}});db.rtFix1=1;if(db.rt.length)save()}
 if(rtLink())save();
+/* PHGG is logged as a food, so its routine item is built from the food log (added once; deleting it sticks) */
+if(!db.rtFix2){const x={food:'PHGG'},f=Object.keys(db.days).filter(d=>rtHas(d,x)).sort()[0];
+  if(f){if(!db.rt.some(y=>/phgg/i.test(y.n)))db.rt.push({id:rtId(),n:'PHGG',mode:'usual',food:'PHGG',hist:[{d:f,on:true,q:''}]});else db.rt.forEach(y=>{if(/phgg/i.test(y.n)&&!y.food)y.food='PHGG'});if(!db.rtOk)db.rtOk=iso(new Date());db.rtFix2=1;save()}}
 renderRt();renderRem();
 /* Sleep and steps read back from Google Health */
 var ghPullBusy=false,ghPullAt=0,ghPullTried={};
